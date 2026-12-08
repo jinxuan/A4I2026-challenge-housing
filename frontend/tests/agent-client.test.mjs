@@ -30,3 +30,8 @@ test("demo intake text carries no names or unit numbers", () => {
     assert.ok(!/\b(Mr|Mrs|Ms)\.?\s/.test(s.intake), s.letter);
   }
 });
+
+test("fixture lookup order: scenario_<l>, then <L>, then brief-<L>", async () => {
+  const { fixturePaths } = await import("../agent-client.js");
+  assert.deepEqual(fixturePaths("A"), ["fixtures/scenario_a.json", "fixtures/A.json", "fixtures/brief-A.json"]);
+});
