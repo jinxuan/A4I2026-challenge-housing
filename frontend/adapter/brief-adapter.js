@@ -68,7 +68,11 @@ export function readBriefFromSession(session) {
 export function groundingCheck(b) {
   const kinds = new Map();
   for (const e of arr(b.evidence)) kinds.set(e.request_id, "311 evidence");
-  for (const x of arr(b.excluded)) kinds.set(x.request_id, "excluded 311");
+  for (const x of arr(b.excluded)) {
+    kinds.set(x.request_id, "excluded 311");
+    // IDs quoted inside a tool-returned reason ("record tract 36005018900") are grounded too.
+    for (const id of String(x.exclusion_reason || "").match(ID_PATTERN) || []) if (!kinds.has(id)) kinds.set(id, "in an exclusion_reason");
+  }
   for (const s of arr(b.statutes)) kinds.set(s.statute_section_id, "statute");
   for (const f of arr(b.funds)) kinds.set(f.bulletin_id, "fund");
   const geoid = b.intake?.census_tract_geoid;

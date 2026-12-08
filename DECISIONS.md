@@ -16,3 +16,5 @@ One line each: `date · question · choice · why`.
 - 2026-12-08 · Equity Audit page data? · static copy of `scratch_data.equity_summary` in `frontend/equity-summary.js` · the front end never computes the audit.
 - 2026-12-08 · Map? · SVG from the data lane's `tracts.geojson` (snapshot in `frontend/data/`), no basemap tiles · no tile licence question; tract shapes are ACS-derived.
 - 2026-12-08 · Dictation? · browser Web Speech API with a dictation-language picker; transcript goes into the textarea only · keeps speech-to-text without a server; the picker is a setting, not a tenant attribute.
+- 2026-12-08 · Fixture file names? · fixture mode loads `fixtures/scenario_<l>.json` (agent lane, synced by `frontend/fixtures/sync.sh`), then `<L>.json`, then our `brief-<L>.json` · the agent lane commits `scenario_a..f.json`.
+- 2026-12-08 · GEOIDs the memo quotes from an `exclusion_reason`? · counted as grounded in the Grounding check · they come from a tool result inside the brief; flagging them was a false alarm on all agent fixtures.

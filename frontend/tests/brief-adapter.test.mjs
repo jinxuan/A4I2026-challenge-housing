@@ -290,3 +290,12 @@ test("demo picker lists scenarios A–F with fixture paths and no names", () => 
     assert.match(s.tenantLabel, /^Tenant [A-F]$/);
   }
 });
+
+test("IDs quoted from an exclusion_reason count as grounded", () => {
+  const b = load("A");
+  b.excluded = [...b.excluded, { request_id: "NYC-19346349", exclusion_reason: "Outside this block and tract (record tract 36005018900)", similarity: 0.5 }];
+  b.memo_markdown += " Thrown back: NYC-19346349 (record tract 36005018900).";
+  const g = groundingCheck(b);
+  assert.equal(g.ok, true, JSON.stringify(g.ungrounded));
+  assert.equal(g.cited.find((c) => c.id === "36005018900").kind, "in an exclusion_reason");
+});

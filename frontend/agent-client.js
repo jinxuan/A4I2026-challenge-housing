@@ -25,9 +25,15 @@ export function unwrapBrief(obj) {
   return "intake" in obj ? obj : null;
 }
 
+export const fixturePaths = (letter) => [
+  `fixtures/scenario_${letter.toLowerCase()}.json`,
+  `fixtures/${letter}.json`,
+  `fixtures/brief-${letter}.json`,
+];
+
 export async function loadFixture(letter) {
-  // agent/fixtures/<L>.json copied in at integration wins over our own mocks.
-  for (const path of [`fixtures/${letter}.json`, `fixtures/brief-${letter}.json`]) {
+  // The agent lane's fixtures (synced by fixtures/sync.sh) win over our mocks.
+  for (const path of fixturePaths(letter)) {
     const res = await fetch(path, { cache: "no-store" });
     if (!res.ok) continue;
     const brief = unwrapBrief(await res.json());
