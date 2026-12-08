@@ -97,24 +97,31 @@ The base is Dhwani's mock (11:27) and Dhwani's UI prompt and artifact (12:32). *
 
 **Visual system** (from Dhwani's prompt): calm, quiet Spatial Material / Glass. The user is handling a family in crisis under a clock, so the screen lowers friction: muted surfaces, one accent colour, and red only for hazards and deadlines. Glass panels must keep body text at WCAG AA contrast, so use a solid backing behind long text.
 
-**Pages.** Keep it to two pages and one main screen:
-1. **Case picker** (Dhwani's "Caseload" page, cut down): demo cases A–F loaded from fixtures, sorted by hearing clock, and a "New voice intake" button. Rows show "Tenant A" and the block, never a name. There is no "assigned to you" and no shared queue (non-goal).
-2. **Workspace** (main screen, one screen, not a chat log):
-   - **Top:** hearing countdown and the **Tenant A / Tenant B** toggle (a tenant with a record, a tenant with none).
-   - **Left:** intake. Text box, **record button with live transcription**, and file upload for the notice or lease. Below it, the agent's follow-up questions and the `trace` steps checking off live, each with one line saying why the agent took that path.
-   - **Center:** a map with **real tract shapes** from `tract_geom`, not Dhwani's schematic borough map, on a street basemap. Shade by severe rent burden, mark tracts with open 311s, outline silent-distress tracts, and pin the tenant's tract. Check the basemap tile licence before using it: the README bans *loading* ODbL data, and showing tiles may be fine. Below the map: **Kept vs. thrown back**.
-   - **Right:** the brief, building up section by section. The evidence-strength badge shows its rule and inputs. Nothing in the brief appears without its ID. Drafts carry "DRAFT for paralegal review".
-3. **Equity Audit** (optional third page, for the story): the four precomputed audit rows and the silent-zone map. It is static and read from the equity summary table; it never queries `audit_*` from the browser.
+**Base: Dhwani's artifact.** Reuse it as the front end. It is a static multi-file site, with mock data in `assets/data.js`. Dhwani exports the source into `frontend/`, and we deploy it as `before-monday-web` on Cloud Run. The screenshots below show its synthetic demo data, not ours.
 
-**Changed from Dhwani's prompt and artifact:**
+| | |
+|---|---|
+| ![Caseload](docs/ui/01-caseload.jpg) | ![Voice intake](docs/ui/02-voice-intake.jpg) |
+| **Caseload:** demo case picker, schematic map | **Step 1, voice intake and triage:** live transcription, demo playback, triage agent |
+| ![311 corroboration](docs/ui/03-311-corroboration.jpg) | ![Statute and relief](docs/ui/04-statute-relief.jpg) |
+| **Step 2, 311 corroboration:** kept vs. filtered, with reasons | **Step 3, statute and relief match:** criteria met, unmet, or needing a document |
+| ![Agent connection](docs/ui/05-agent-connection.jpg) | |
+| **Agent connection:** points to `adk api_server` and reads session state | |
 
-| Dhwani's version | Change | Why |
+**Keep as is:** the glass visual system; live transcription and "Play demo intake" (good for the video); the 6-step sidebar with check marks, which serves as our `trace`; the hearing countdown and "Switch case", which serve as the Tenant A / B toggle; and the ADK `api_server` connection. We keep the step-by-step pages instead of rebuilding a single screen, because the check marks show the agent's progress just as well and a rebuild isn't worth the time.
+
+**Must change before the demo:**
+
+| In the artifact | Change | Why |
 |---|---|---|
-| Users are paralegals, attorneys, relief coordinators and outreach leads | One primary user: the paralegal | Track ⚖️ Today at intake. Judges score against the track we choose. |
-| "Equity audit of every recommendation" | Show the precomputed `equity_note`, plus a separate audit page | `audit_*` must never reach runtime ranking |
-| Schematic borough map | Real tract shapes | Rigor and craft scores, and the silent zone has to show where people actually live |
-| "Active cases assigned to you" and a Tenant column | Demo picker, "Tenant A" plus the block | Multi-paralegal queue is a non-goal; no names |
-| Multi-page app | Picker → Workspace (→ Audit) | One screen is where the demo happens |
+| Reads its own session-state keys (`triage`, `corroboration`, `matches`, `tract`, `audit`, `brief`) | The agent writes **one `brief` key holding the Brief JSON**. A front-end adapter maps it onto each page. | One contract. The agent stays front-end-agnostic. |
+| Synthetic statutes (e.g. RPAPL §755) and its own decoy rules ("duplicate", "out of window") | Show only our 3 statutes, 4 funds and the `exclusion_reason` from the live tables, all with IDs | Invariant: cite only what the data returned |
+| Tenant names ("Marisol R.", "Kwame O."), "prefers Spanish", case IDs like `NYC-24117` | Show "Tenant A" plus the block. Drop the language field. Use case IDs like `CASE-A` | No names. `NYC-*` collides with 311 `request_id`s. |
+| Brief "Tenant version" toggle | Remove it | Nothing addressed to the tenant (UPL) |
+| Step 5 "Equity audit" (checks each claim for a source) | Rename it **"Grounding check"** and drive it from the grounding post-check. Add a separate static **Equity Audit** page with the four precomputed rows. | The README's Equity Audit is the `audit_*` tract comparison, not a claim check |
+| "Assigned to you" caseload | A demo picker for scenarios A–F | A multi-paralegal queue is a non-goal |
+
+**Nice to have, after 3:00:** replace the schematic borough map and block diagram with real tract shapes from `tract_geom` (the map GeoJSON from the data lane), shaded by severe rent burden, with silent-distress tracts outlined. Check the basemap tile licence first: the README bans *loading* ODbL data, and showing tiles may be fine.
 
 ## Data lane
 What's live is listed in `CLAUDE.md`. Don't redefine it. Add:
@@ -139,7 +146,7 @@ What's live is listed in `CLAUDE.md`. Don't redefine it. Add:
   - `tests/test_scenarios.py`: runs scenarios A–F locally and against `AGENT_URL`.
 
 ## Front end lane
-Start from Dhwani's artifact. Build against mocked Brief JSON (fixtures for scenarios A–F) until the agent is deployed, then switch to the live URL. Keep the layout above, plus the map GeoJSON. File upload and the record button send to the agent and never persist anything. No login.
+Start from Dhwani's artifact (export it into `frontend/`). Write the Brief → page adapter first. Build against mocked Brief JSON (fixtures for scenarios A–F) until the agent is deployed, then switch to the live URL. Keep the layout above, plus the map GeoJSON. File upload and the record button send to the agent and never persist anything. No login.
 
 ## Story lane (starts now, not at 3:30)
 - A ≤3-minute video and a deck. Open with the **track and metro**.
@@ -209,5 +216,5 @@ If the same check fails 3 times, or one step takes 45 minutes, stop and report w
 | Real geography on the map (jinxuan) | `tract_geom` shapes. Check the basemap license; don't rule it out. |
 | Evidence strength by rule (jinxuan) | Three tiers with an explicit rule, shown next to the score. |
 | Equity Audit (jinxuan) | Story numbers, plus `equity_note` built from a precomputed summary. `audit_*` never reaches the agent. |
-| Dhwani's UI prompt and artifact | Visual system and voice intake kept. Scoped to the paralegal, a real map and no queue (see the table under "What the paralegal sees"). |
+| Dhwani's UI prompt and artifact | Reused as the front end. Contract adapter; names, the tenant version and the synthetic law removed; "Equity audit" renamed to Grounding check, plus a real audit page. See "What the paralegal sees". |
 | Anti-hallucination prompt | Moved into `CLAUDE.md` as the agent's rules. Intake facts count as a source. Background knowledge is allowed for language only. Fund status comes from code. Enforced by a test. |
