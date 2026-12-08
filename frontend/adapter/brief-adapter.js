@@ -54,6 +54,10 @@ export function clockBand(hours) {
   return "days_15_plus";
 }
 
+// While assemble_brief is running, the brief is provisional (agent lane).
+export const isProvisional = (b) =>
+  arr(b?.trace).some((t) => t.step === "assemble_brief" && t.status === "running");
+
 // ---------- session ----------
 export function readBriefFromSession(session) {
   const raw = session?.state?.brief;
@@ -170,12 +174,13 @@ function corroboration(b) {
     });
   }
   const s = b.evidence_strength || {};
+  const level = isProvisional(b) ? "pending" : s.level || "none";
   return {
     kept,
     thrown,
     emptyMessage: kept.length ? null : EMPTY_EVIDENCE,
     scopeNote: "A 311 record shows conditions reported on the block, not in the tenant's unit.",
-    strength: { level: s.level || "none", rule: s.rule || "", inputs: { ...(s.inputs || {}) } },
+    strength: { level, rule: s.rule || "", inputs: { ...(s.inputs || {}) } },
   };
 }
 
@@ -264,6 +269,7 @@ function brief(b) {
 export function toPages(b, { caseLetter = null } = {}) {
   b = b || {};
   return {
+    provisional: isProvisional(b),
     caseInfo: caseInfo(b, caseLetter),
     steps: steps(b),
     triage: triage(b),

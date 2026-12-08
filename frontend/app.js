@@ -90,7 +90,7 @@ function caseBar(p) {
   return `<div class="casebar">${ring(h)}
     <div><div class="who">${esc(c.tenantLabel)} · ${esc(c.caseId)}</div>
       <div class="sub">${esc(c.block)} · ${esc(c.borough)} · Hearing ${esc(when)}</div></div>
-    <div class="right">${c.flagForAttorney ? '<span class="pill amber">Flagged for attorney</span>' : ""}${badge}
+    <div class="right">${p.provisional ? '<span class="pill amber">Provisional: still assembling</span>' : ""}${c.flagForAttorney ? '<span class="pill amber">Flagged for attorney</span>' : ""}${badge}
       <button class="btn small" data-act="menu" aria-expanded="${state.menuOpen}">Switch case</button></div>${caseMenu()}</div>`;
 }
 
