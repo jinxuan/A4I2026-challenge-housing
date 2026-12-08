@@ -454,7 +454,18 @@ function mapSvg({ here = null, marks = [] } = {}) {
     return `<g class="mk" data-case="${m.letter}" style="cursor:pointer"><circle cx="${cx + dx}" cy="${cy}" r="10" fill="var(--ink)"/><text x="${cx + dx}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${m.letter}</text></g>`;
   }).join("");
   const hereSvg = hereC ? (() => { const [cx, cy] = P(hereC).split(",").map(Number); return `<circle cx="${cx}" cy="${cy}" r="14" fill="none" stroke="var(--ink)" stroke-width="2"/>`; })() : "";
-  return `<div class="map"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the 168 NYC tracts shaded by severe rent burden">${paths.join("")}${hereSvg}${markSvg}</svg></div>`;
+  // Context layer only: ZIP-level HPD 311 request counts (all statuses). Never evidence; no request_id.
+  const hist = state.show311 && state.hist311;
+  const histSvg = !hist ? "" : (hist.zips || []).filter((z) => z.zip !== "12345" && z.lon >= x0 && z.lon <= x1 && z.lat >= y0 && z.lat <= y1).map((z) => {
+    const n = (z.counts?.["2025"] || []).reduce((a, b) => a + b, 0);
+    const heat = (z.counts?.["2025"] || [])[0] || 0;
+    if (!n) return "";
+    const [cx, cy] = P([z.lon, z.lat]).split(",").map(Number);
+    return `<circle cx="${cx}" cy="${cy}" r="${(Math.sqrt(n) / 12).toFixed(1)}" fill="#b5532a" fill-opacity="0.28" stroke="#b5532a" stroke-width="0.6" pointer-events="visiblePainted"><title>ZIP ${esc(z.zip)} · 2025 HPD 311 requests: ${n} (heat ${heat}) · neighborhood context, not evidence</title></circle>`;
+  }).join("");
+  const toggle = `<button class="btn ghost" data-act="h311" style="font-size:12px;margin-bottom:6px">${state.show311 ? "Hide" : "Show"} 311 history by ZIP (2025)</button>`;
+  const note = state.show311 ? `<p class="muted" style="font-size:12px;margin-top:4px">Circles: HPD 311 requests per ZIP in 2025, all statuses (NYC Open Data erm2-nwe9). Neighborhood context only, not cited as evidence.</p>` : "";
+  return `<div class="map">${toggle}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the 168 NYC tracts shaded by severe rent burden">${paths.join("")}${histSvg}${hereSvg}${markSvg}</svg>${note}</div>`;
 }
 
 // ---------------------------------------------------------------- render
@@ -585,6 +596,10 @@ document.addEventListener("click", async (ev) => {
     applyCfg({ ...state.cfg, agentUrl: url }); render(); return;
   }
   switch (t.dataset.act) {
+    case "h311":
+      state.show311 = !state.show311;
+      if (state.show311 && !state.hist311) state.hist311 = await fetch("data/nyc-311-history.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      render(); break;
     case "menu": state.menuOpen = !state.menuOpen; render(); break;
     case "newcase": resetCase(null); go("triage"); render(); break;
     case "run": await run(); break;
