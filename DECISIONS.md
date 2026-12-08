@@ -18,3 +18,5 @@ One line each: `date · question · choice · why`.
 - 2026-12-08 · Dictation? · browser Web Speech API with a dictation-language picker; transcript goes into the textarea only · keeps speech-to-text without a server; the picker is a setting, not a tenant attribute.
 - 2026-12-08 · Fixture file names? · fixture mode loads `fixtures/scenario_<l>.json` (agent lane, synced by `frontend/fixtures/sync.sh`), then `<L>.json`, then our `brief-<L>.json` · the agent lane commits `scenario_a..f.json`.
 - 2026-12-08 · GEOIDs the memo quotes from an `exclusion_reason`? · counted as grounded in the Grounding check · they come from a tool result inside the brief; flagging them was a false alarm on all agent fixtures.
+- 2026-12-08 · Partial briefs while `assemble_brief` is running? · page model sets `provisional`, evidence strength reads "pending", case bar shows "Provisional" · agent lane: strength can read `none` before the search lands.
+- 2026-12-08 · Default agent URL now that the agent is deployed? · keep `http://127.0.0.1:8000` in `config.js`; use `?agent=<cloud run url>` until `before-monday-web` is deployed · local stack stays the default for the integration test.

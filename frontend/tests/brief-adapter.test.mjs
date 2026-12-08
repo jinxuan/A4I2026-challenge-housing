@@ -299,3 +299,22 @@ test("IDs quoted from an exclusion_reason count as grounded", () => {
   assert.equal(g.ok, true, JSON.stringify(g.ungrounded));
   assert.equal(g.cited.find((c) => c.id === "36005018900").kind, "in an exclusion_reason");
 });
+
+test("while assemble_brief is running the brief is provisional and strength reads pending", () => {
+  const b = load("A");
+  b.evidence_strength = { ...b.evidence_strength, level: "none" };
+  b.trace = [{ step: "search_block_evidence", status: "done", why: "", ms: 1 }, { step: "assemble_brief", status: "running", why: "", ms: 0 }];
+  const p = toPages(b, { caseLetter: "A" });
+  assert.equal(p.provisional, true);
+  assert.equal(p.corroboration.strength.level, "pending");
+  b.trace[1].status = "done";
+  const q = toPages(b, { caseLetter: "A" });
+  assert.equal(q.provisional, false);
+  assert.equal(q.corroboration.strength.level, "none");
+});
+
+test("agent lane trace names map onto the six steps", () => {
+  const b = { intake: load("A").intake, trace: ["extract_intake", "rewrite_for_search", "search_block_evidence", "get_tract_context", "get_equity_summary", "evidence_filter", "grounding_check", "assemble_brief"].map((step) => ({ step, status: "running", why: "", ms: 0 })) };
+  const st = Object.fromEntries(toPages(b).steps.map((s) => [s.id, s.status]));
+  for (const id of ["triage", "corroboration", "matches", "tract", "grounding"]) assert.equal(st[id], "running", id);
+});
