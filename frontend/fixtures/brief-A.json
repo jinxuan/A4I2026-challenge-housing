@@ -1,0 +1,238 @@
+{
+  "intake": {
+    "summary": "Per the tenant's account: mold on the bathroom ceiling, a leak from the unit upstairs, and a child coughing. Nonpayment hearing Monday 9am.",
+    "block_address": "2700 Block Decatur Avenue, New York, NY",
+    "census_tract_geoid": "36005040502",
+    "borough": "Bronx",
+    "hearing_at": "2026-12-14T09:00:00-05:00",
+    "hearing_in_hours": 116,
+    "notice": {
+      "type": "nonpayment petition",
+      "served_on": "2026-11-24",
+      "days_given": 14,
+      "rent_owed_usd": 3150
+    },
+    "hazards": [
+      "mold",
+      "leak"
+    ],
+    "household": {
+      "children": 1,
+      "income_band": "le_200_fpl",
+      "residential": true
+    },
+    "urgency": {
+      "score": 0.8,
+      "reasons": [
+        "hearing in under 5 days",
+        "child in the home",
+        "health effects reported (cough)"
+      ]
+    }
+  },
+  "screening": [
+    {
+      "rule": "residential tenancy",
+      "result": "pass",
+      "effect": "funds may apply"
+    },
+    {
+      "rule": "inside NYC 5 boroughs",
+      "result": "pass",
+      "effect": "funds may apply"
+    },
+    {
+      "rule": "Bronx or Brooklyn",
+      "result": "pass",
+      "effect": "BUL-NY-04 may apply"
+    },
+    {
+      "rule": "income ≤200% FPL",
+      "result": "pass",
+      "effect": "BUL-NY-01..03 may apply"
+    },
+    {
+      "rule": "open habitability case on block",
+      "result": "pass",
+      "effect": "BUL-NY-02, BUL-NY-04 may apply"
+    },
+    {
+      "rule": "14-day rent demand or index number",
+      "result": "unknown",
+      "effect": "BUL-NY-03 pending_documents"
+    }
+  ],
+  "evidence": [
+    {
+      "request_id": "NYC-19350315",
+      "block_address": "2700 Block Decatur Avenue, New York, NY",
+      "raw_complaint_type": "HPD CLASS C HABITABILITY VIOLATION",
+      "inspection_status": "Open - HPD Class Violation",
+      "similarity": 0.48,
+      "same_block": true,
+      "weak": false,
+      "why_relevant": "Open Class C violation on the same block as the reported leak and mold."
+    }
+  ],
+  "excluded": [
+    {
+      "request_id": "DECOY-NEWY-04",
+      "exclusion_reason": "Excluded: Closed - Abated on 2026-06-18, no active hazard to corroborate",
+      "similarity": 0.61
+    },
+    {
+      "request_id": "DECOY-NEWY-01",
+      "exclusion_reason": "Excluded: Commercial property, not a residential tenancy",
+      "similarity": 0.57
+    }
+  ],
+  "evidence_strength": {
+    "level": "strong",
+    "rule": "≥1 eligible record on the same block with cosine distance ≤ 0.85",
+    "inputs": {
+      "eligible_same_block": 1,
+      "eligible_same_tract": 1,
+      "best_distance": 0.52
+    }
+  },
+  "statutes": [
+    {
+      "statute_section_id": "STAT-NY-02",
+      "code_citation": "NY RPAPL § 711(2) & RPL § 235-b",
+      "ordinance_title": "New York 14-Day Written Rent Demand & Warranty of Habitability",
+      "protection": "A 14-day written rent demand is required before a residential nonpayment filing; tenants are entitled to rent abatement for conditions dangerous to life, health or safety.",
+      "applies_because": "Tenant reports mold and a leak; the text entitles tenants to abatement for hazardous conditions."
+    },
+    {
+      "statute_section_id": "STAT-NY-03",
+      "code_citation": "NY Social Services Law § 143-b & MDL § 302-a",
+      "ordinance_title": "Spiegel Law & Rent-Impairing Violation Complete Defense",
+      "protection": "A complete defense against nonpayment eviction where uncorrected official hazardous or rent-impairing residential building violations persist.",
+      "applies_because": "An open HPD violation on the block (NYC-19350315) may be an uncorrected hazardous violation."
+    }
+  ],
+  "funds": [
+    {
+      "bulletin_id": "BUL-NY-02",
+      "program_name": "NYC Local Law 136 Right to Counsel & HPD Class C Spiegel Defense",
+      "administering_agency": "The Legal Aid Society of New York",
+      "max_usd": 4000,
+      "intake_url": "https://legalaidnyc.org",
+      "status": "eligible",
+      "why": "Open HPD violation on the block; income ≤200% FPL.",
+      "rank": 1
+    },
+    {
+      "bulletin_id": "BUL-NY-04",
+      "program_name": "Emergency Repair Program Tenant Stabilization & Escrow Clinic",
+      "administering_agency": "BronxWorks & RiseBoro Legal Clinic",
+      "max_usd": 5500,
+      "intake_url": "https://bronxworks.org",
+      "status": "eligible",
+      "why": "Bronx; open HPD mold violation on the block.",
+      "rank": 2
+    },
+    {
+      "bulletin_id": "BUL-NY-01",
+      "program_name": "NYC Human Resources Administration Emergency Assistance (One Shot Deal)",
+      "administering_agency": "NYC Department of Social Services",
+      "max_usd": 15000,
+      "intake_url": "https://access.nyc.gov",
+      "status": "eligible",
+      "why": "Income ≤200% FPL; inside the 5 boroughs.",
+      "rank": 3
+    },
+    {
+      "bulletin_id": "BUL-NY-03",
+      "program_name": "CityFHEPS Prevention & Housing Court Arrears Pathway",
+      "administering_agency": "NYC DSS Homebase Network",
+      "max_usd": 18000,
+      "intake_url": "https://nyc.gov/site/hra",
+      "status": "pending_documents",
+      "why": "Needs a 14-day rent demand or a Housing Court index number.",
+      "rank": 4
+    }
+  ],
+  "next_steps": {
+    "days_0_3": [],
+    "days_4_14": [
+      "Attorney reviews NYC-19350315 against the tenant's account before Monday.",
+      "Start a BUL-NY-02 referral.",
+      "Ask the tenant for the rent demand to clear BUL-NY-03."
+    ],
+    "days_15_plus": [
+      "Track HPD correction of the open violation."
+    ]
+  },
+  "attorney_options": [
+    "Settlement leverage: STAT-NY-03 defense if the violation is uncorrected.",
+    "Funds: BUL-NY-02, BUL-NY-04, BUL-NY-01.",
+    "Relocation help: BUL-NY-03 once documents arrive."
+  ],
+  "tract": {
+    "severe_rent_burden_rate": 0.3209,
+    "rent_burden_pctile_in_metro": 0.77,
+    "annual_filings_modeled": 368,
+    "open_residential_311_count": 15,
+    "silent_distress_flag": false,
+    "provenance_note": "ACS 5-Year (real) | eviction filings MODELED from county baselines | 311 real, 100-block"
+  },
+  "equity_note": "This tract is not one of the 45 silent-distress tracts.",
+  "fallback": {
+    "needed": false,
+    "draft_311_complaint": "",
+    "photo_checklist": []
+  },
+  "evidence_boundary": "311 records are block-level, not unit-level: they show conditions reported on the block, not in the tenant's unit. Eviction filing counts are modeled baselines, not this tenant's docket. Intake facts are the tenant's account and papers; the attorney must verify them.",
+  "memo_markdown": "**DRAFT for paralegal review**\n\nPer the tenant's account, mold and a leak in the bathroom. Open violation NYC-19350315 on the block (block-level, not unit-level). Law: STAT-NY-02 (NY RPAPL § 711(2) & RPL § 235-b), STAT-NY-03. Funds: BUL-NY-02, BUL-NY-04 eligible. Tract 36005040502: 368 filings a year (modeled).",
+  "trace": [
+    {
+      "step": "extract_intake",
+      "status": "done",
+      "why": "facts extracted, raw input dropped",
+      "ms": 1800
+    },
+    {
+      "step": "screening",
+      "status": "done",
+      "why": "rules from bulletin rows",
+      "ms": 4
+    },
+    {
+      "step": "rewrite_for_search",
+      "status": "done",
+      "why": "tenant words → inspector register",
+      "ms": 900
+    },
+    {
+      "step": "search_block_evidence",
+      "status": "done",
+      "why": "top 20 by cosine distance, eligible filter",
+      "ms": 2100
+    },
+    {
+      "step": "get_tract_context",
+      "status": "done",
+      "why": "tract_context view",
+      "ms": 700
+    },
+    {
+      "step": "assemble_brief",
+      "status": "done",
+      "why": "funds, strength, ranking in Python",
+      "ms": 12
+    },
+    {
+      "step": "grounding_check",
+      "status": "done",
+      "why": "every ID in memo found in brief",
+      "ms": 3
+    },
+    {
+      "step": "memo",
+      "status": "done",
+      "why": "Gemini memo from brief IDs only",
+      "ms": 4200
+    }
+  ]
+}

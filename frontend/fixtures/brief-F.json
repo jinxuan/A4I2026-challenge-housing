@@ -1,0 +1,187 @@
+{
+  "intake": {
+    "summary": "Per the notice: a 3-day rent demand in a nonpayment case. No hazards reported.",
+    "block_address": "2700 Block Decatur Avenue, New York, NY",
+    "census_tract_geoid": "36005040502",
+    "borough": "Bronx",
+    "hearing_at": "2026-12-10T09:30:00-05:00",
+    "hearing_in_hours": 48,
+    "notice": {
+      "type": "rent demand",
+      "served_on": "2026-12-04",
+      "days_given": 3,
+      "rent_owed_usd": 2800
+    },
+    "hazards": [],
+    "household": {
+      "children": 1,
+      "income_band": "le_200_fpl",
+      "residential": true
+    },
+    "urgency": {
+      "score": 0.9,
+      "reasons": [
+        "hearing in 48 hours",
+        "notice shorter than 14 days"
+      ]
+    }
+  },
+  "screening": [
+    {
+      "rule": "residential tenancy",
+      "result": "pass",
+      "effect": "funds may apply"
+    },
+    {
+      "rule": "notice ≥14 days for nonpayment",
+      "result": "fail",
+      "effect": "possible procedure defense under STAT-NY-02 (flag for attorney)"
+    },
+    {
+      "rule": "open habitability case on block",
+      "result": "fail",
+      "effect": "BUL-NY-02, BUL-NY-04 ineligible"
+    }
+  ],
+  "evidence": [],
+  "excluded": [],
+  "evidence_strength": {
+    "level": "none",
+    "rule": "nothing eligible, or best distance > 0.90",
+    "inputs": {
+      "eligible_same_block": 0,
+      "eligible_same_tract": 0,
+      "best_distance": null
+    }
+  },
+  "statutes": [
+    {
+      "statute_section_id": "STAT-NY-02",
+      "code_citation": "NY RPAPL § 711(2) & RPL § 235-b",
+      "ordinance_title": "New York 14-Day Written Rent Demand & Warranty of Habitability",
+      "protection": "A 14-day written rent demand is required before a residential nonpayment filing; tenants are entitled to rent abatement for conditions dangerous to life, health or safety.",
+      "applies_because": "Per the notice, 3 days were given; the text mandates a 14-day written demand. Possible procedure defense — flag for the attorney."
+    }
+  ],
+  "funds": [
+    {
+      "bulletin_id": "BUL-NY-03",
+      "program_name": "CityFHEPS Prevention & Housing Court Arrears Pathway",
+      "administering_agency": "NYC DSS Homebase Network",
+      "max_usd": 18000,
+      "intake_url": "https://nyc.gov/site/hra",
+      "status": "eligible",
+      "why": "Rent demand in hand; income ≤200% FPL.",
+      "rank": 1
+    },
+    {
+      "bulletin_id": "BUL-NY-01",
+      "program_name": "NYC Human Resources Administration Emergency Assistance (One Shot Deal)",
+      "administering_agency": "NYC Department of Social Services",
+      "max_usd": 15000,
+      "intake_url": "https://access.nyc.gov",
+      "status": "eligible",
+      "why": "Income ≤200% FPL; inside the 5 boroughs.",
+      "rank": 2
+    },
+    {
+      "bulletin_id": "BUL-NY-02",
+      "program_name": "NYC Local Law 136 Right to Counsel & HPD Class C Spiegel Defense",
+      "administering_agency": "The Legal Aid Society of New York",
+      "max_usd": 4000,
+      "intake_url": "https://legalaidnyc.org",
+      "status": "ineligible",
+      "why": "requires_open_habitability_case: no hazard reported.",
+      "rank": 3
+    },
+    {
+      "bulletin_id": "BUL-NY-04",
+      "program_name": "Emergency Repair Program Tenant Stabilization & Escrow Clinic",
+      "administering_agency": "BronxWorks & RiseBoro Legal Clinic",
+      "max_usd": 5500,
+      "intake_url": "https://bronxworks.org",
+      "status": "ineligible",
+      "why": "requires_open_habitability_case: no hazard reported.",
+      "rank": 4
+    }
+  ],
+  "next_steps": {
+    "days_0_3": [
+      "Attorney reviews the 3-day notice against STAT-NY-02 before the hearing.",
+      "Start BUL-NY-03 intake today.",
+      "Start BUL-NY-01 as a backup."
+    ],
+    "days_4_14": [],
+    "days_15_plus": []
+  },
+  "attorney_options": [
+    "Procedure: STAT-NY-02 14-day demand flag.",
+    "Funds: BUL-NY-03, BUL-NY-01."
+  ],
+  "tract": {
+    "severe_rent_burden_rate": 0.3209,
+    "rent_burden_pctile_in_metro": 0.77,
+    "annual_filings_modeled": 368,
+    "open_residential_311_count": 15,
+    "silent_distress_flag": false,
+    "provenance_note": "ACS 5-Year (real) | eviction filings MODELED from county baselines | 311 real, 100-block"
+  },
+  "equity_note": "This tract is not one of the 45 silent-distress tracts.",
+  "fallback": {
+    "needed": false,
+    "draft_311_complaint": "",
+    "photo_checklist": []
+  },
+  "evidence_boundary": "311 records are block-level, not unit-level: they show conditions reported on the block, not in the tenant's unit. Eviction filing counts are modeled baselines, not this tenant's docket. Intake facts are the tenant's account and papers; the attorney must verify them.",
+  "memo_markdown": "**DRAFT for paralegal review**\n\nPer the notice, a 3-day demand. STAT-NY-02 requires a 14-day written demand: possible procedure defense for the attorney. Funds: BUL-NY-03, BUL-NY-01 eligible.",
+  "trace": [
+    {
+      "step": "extract_intake",
+      "status": "done",
+      "why": "facts extracted, raw input dropped",
+      "ms": 1800
+    },
+    {
+      "step": "screening",
+      "status": "done",
+      "why": "rules from bulletin rows",
+      "ms": 4
+    },
+    {
+      "step": "rewrite_for_search",
+      "status": "done",
+      "why": "tenant words → inspector register",
+      "ms": 900
+    },
+    {
+      "step": "search_block_evidence",
+      "status": "done",
+      "why": "top 20 by cosine distance, eligible filter",
+      "ms": 2100
+    },
+    {
+      "step": "get_tract_context",
+      "status": "done",
+      "why": "tract_context view",
+      "ms": 700
+    },
+    {
+      "step": "assemble_brief",
+      "status": "done",
+      "why": "funds, strength, ranking in Python",
+      "ms": 12
+    },
+    {
+      "step": "grounding_check",
+      "status": "done",
+      "why": "every ID in memo found in brief",
+      "ms": 3
+    },
+    {
+      "step": "memo",
+      "status": "done",
+      "why": "Gemini memo from brief IDs only",
+      "ms": 4200
+    }
+  ]
+}
