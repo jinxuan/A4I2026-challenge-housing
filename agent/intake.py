@@ -97,6 +97,30 @@ def normalize_borough(borough: str | None, geoid: str | None) -> str | None:
     return _BOROUGH_ALIASES.get(borough.strip().lower(), borough.strip())
 
 
+_SUFFIX = {"ave": "Avenue", "av": "Avenue", "st": "Street", "blvd": "Boulevard", "rd": "Road", "pl": "Place",
+           "pkwy": "Parkway", "dr": "Drive"}
+
+
+def normalize_block(block: str | None) -> str | None:
+    """Canonical block form used in the 311 data: '2700 Block Decatur Avenue'.
+
+    Accepts '2700 block of Decatur Ave', '2700 Block Decatur Avenue, Bronx', etc. Anything that does not
+    start with a house-number block is returned unchanged (stripped).
+    """
+    if not block:
+        return None
+    s = re.sub(r",?\s*new york,?\s*ny\b.*$", "", block.strip(), flags=re.I)
+    s = re.sub(r",\s*(the\s+)?(bronx|brooklyn|manhattan|queens|staten island)\b.*$", "", s, flags=re.I)
+    m = re.match(r"^(\d+)\s+block\s+(?:of\s+)?(.+)$", s.strip(), flags=re.I)
+    if not m:
+        return s.strip() or None
+    words = m.group(2).replace(".", "").split()
+    if words and words[-1].lower() in _SUFFIX:
+        words[-1] = _SUFFIX[words[-1].lower()]
+    street = " ".join(w if any(c.isdigit() for c in w) else w.capitalize() for w in words)
+    return f"{m.group(1)} Block {street}"
+
+
 def normalize_geoid(geoid) -> str | None:
     if geoid in (None, ""):
         return None
@@ -182,6 +206,7 @@ def normalize_intake(raw: dict, now: datetime | None = None) -> dict:
     block = raw.get("block_address") or None
     if block:
         block, _ = redact(block)
+        block = normalize_block(block)
     children = household.get("children")
     days = notice.get("days_given")
     return {

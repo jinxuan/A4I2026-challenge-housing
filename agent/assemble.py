@@ -464,6 +464,13 @@ def assemble_brief(intake: dict, search_rows: list[dict] | None, tract: dict | N
     block, geoid = ix.get("block_address"), ix["census_tract_geoid"]
 
     rows = _norm_rows(search_rows)
+    if not geoid and block:
+        # The intake named a block but no tract: take the tract of a search row on that same block.
+        geoid = next((r["census_tract_geoid"] for r in rows
+                      if r.get("census_tract_geoid") and norm_block(r.get("block_address")) == norm_block(block)), None)
+        if geoid:
+            ix["census_tract_geoid"] = geoid
+            ix["borough"] = normalize_borough(ix.get("borough"), geoid)
     strength = evidence_strength(rows, block, geoid)
     evidence, excluded = [], []
     for r in rows:
