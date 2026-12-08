@@ -16,7 +16,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-AGENT_DIR = Path(__file__).resolve().parent.parent
+AGENT_DIR = next(p for p in Path(__file__).resolve().parents if (p / "prompts" / "instruction.md").exists())
 if str(AGENT_DIR) not in sys.path:
     sys.path.insert(0, str(AGENT_DIR))
 
@@ -81,15 +81,14 @@ def extract_intake(summary: str, block_address: str = "", census_tract_geoid: st
     ix = normalize_intake(raw)
     rw = _rewrite(hazards or []) if hazards else {"query": "", "hazard_tags": []}
     st = tool_context.state
+    # Per-turn scratch lives in temp: keys (never persisted). Each tool call writes its own key so parallel
+    # Toolbox calls cannot overwrite each other; _collect() merges them.
     st["temp:intake"] = ix
-    st["temp:search_rows"] = []
-    st["temp:tract_row"] = None
-    st["temp:equity"] = None
-    st["temp:trace"] = [{"step": "extract_intake", "status": "done",
+    _put_trace(st, {"step": "extract_intake", "status": "done",
                     "why": "facts extracted and redacted" + (f" ({'; '.join(redaction_log)})" if redaction_log else ""),
-                    "ms": int((time.time() - t0) * 1000)},
-                   {"step": "rewrite_for_search", "status": "done" if rw["query"] else "skipped",
-                    "why": rw["query"][:160] or "no hazards reported", "ms": 0}]
+                    "ms": int((time.time() - t0) * 1000)}, "0a")
+    _put_trace(st, {"step": "rewrite_for_search", "status": "done" if rw["query"] else "skipped",
+                    "why": rw["query"][:160] or "no hazards reported", "ms": 0}, "0b")
     _publish_partial(st, "running")
     missing = [k for k, v in (("block or tract", block_address or census_tract_geoid),
                               ("hearing date", hearing_at)) if not v]
@@ -98,16 +97,35 @@ def extract_intake(summary: str, block_address: str = "", census_tract_geoid: st
             "missing": missing}
 
 
+def _put_trace(st, entry: dict, cid: str) -> None:
+    st[f"temp:tr:{time.time():.6f}:{cid}"] = entry
+
+
+def _collect(st) -> tuple[list, dict | None, dict | None, list]:
+    d = st.to_dict()
+    rows, tract, equity, trace = [], None, None, []
+    for k in sorted(d):
+        v = d[k]
+        if k.startswith("temp:res:search_block_evidence:"):
+            rows += v or []
+        elif k.startswith("temp:res:get_tract_context:") and v:
+            tract = v[0]
+        elif k.startswith("temp:res:get_equity_summary:"):
+            equity = _equity_from_rows(v) or equity
+        elif k.startswith("temp:tr:"):
+            trace.append(v)
+    return rows, tract, equity, trace
+
+
 def _publish_partial(st, status: str) -> None:
     """Stream: write a partial Brief to the single `brief` state key after each step (rules still in Python)."""
     if not st.get("temp:intake"):
         return
-    trace = list(st.get("temp:trace") or [])
+    rows, tract, equity, trace = _collect(st)
     if status == "running":
         trace.append({"step": "assemble_brief", "status": "running", "why": "waiting for data lookups", "ms": 0})
     try:
-        b = asm.assemble_brief(st["temp:intake"], st.get("temp:search_rows") or [], st.get("temp:tract_row"),
-                               equity=st.get("temp:equity"), trace=trace)
+        b = asm.assemble_brief(st["temp:intake"], rows, tract, equity=equity, trace=trace)
         d = b.model_dump(mode="json")
         d["trace"] = trace  # partial: only the steps that have run
         st["brief"] = d
@@ -143,8 +161,8 @@ def assemble_brief(tool_context: ToolContext) -> dict:
     st = tool_context.state
     if not st.get("temp:intake"):
         return {"error": "extract_intake has not run in this session"}
-    b = asm.assemble_brief(st["temp:intake"], st.get("temp:search_rows") or [], st.get("temp:tract_row"),
-                           equity=st.get("temp:equity"), trace=st.get("temp:trace") or [])
+    rows, tract, equity, trace = _collect(st)
+    b = asm.assemble_brief(st["temp:intake"], rows, tract, equity=equity, trace=trace)
     st["brief"] = b.model_dump(mode="json")
     return {
         "evidence_strength": b.evidence_strength.model_dump(),
@@ -228,28 +246,23 @@ def _after_tool(tool, args, tool_context, tool_response):
     if name not in DATA_TOOLS:
         return None
     st = tool_context.state
+    cid = getattr(tool_context, "function_call_id", None) or f"{time.time():.6f}"
     ms = int((time.time() - st.get(f"temp:_t0_{name}", time.time())) * 1000)
     rows = _rows(tool_response)
-    trace = list(st.get("temp:trace") or [])
     if rows is None:
-        trace.append({"step": name, "status": "skipped", "why": "lookup failed or returned an unreadable result",
-                      "ms": ms})
-        st["temp:trace"] = trace
+        _put_trace(st, {"step": name, "status": "skipped",
+                        "why": "lookup failed or returned an unreadable result", "ms": ms}, cid)
         return None
-    trace.append({"step": name, "status": "done", "why": f"{len(rows)} rows", "ms": ms})
-    st["temp:trace"] = trace
-    if name == "search_block_evidence":
-        st["temp:search_rows"] = list(st.get("temp:search_rows") or []) + rows  # dedup by min distance later
+    _put_trace(st, {"step": name, "status": "done", "why": f"{len(rows)} rows", "ms": ms}, cid)
+    st[f"temp:res:{name}:{cid}"] = rows
+    if name in ("search_block_evidence", "get_tract_context"):
         _publish_partial(st, "running")
+    if name == "search_block_evidence":
         return {"rows_returned": len(rows), "note": "rows saved for assemble_brief",
                 "top": [{k: r.get(k) for k in ("scope", "request_id", "block_address", "cosine_distance",
                                                 "eligible", "exclusion_reason")} for r in rows[:12]]}
     if name == "get_tract_context":
-        st["temp:tract_row"] = rows[0] if rows else None
-        _publish_partial(st, "running")
-        return {"tract": st["temp:tract_row"]} if rows else {"tract": None, "note": "tract not found in tract_context"}
-    if name == "get_equity_summary":
-        st["temp:equity"] = _equity_from_rows(rows)
+        return {"tract": rows[0]} if rows else {"tract": None, "note": "tract not found in tract_context"}
     return None
 
 

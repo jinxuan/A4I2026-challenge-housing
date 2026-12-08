@@ -14,6 +14,6 @@ gcloud secrets add-iam-policy-binding before-monday-toolbox-tools --project $PRO
   --member="serviceAccount:$SA" --role=roles/secretmanager.secretAccessor >/dev/null
 gcloud run deploy before-monday-toolbox --project $PROJECT --region $REGION --image $IMAGE \
   --service-account $SA --set-secrets "/app/tools.yaml=before-monday-toolbox-tools:latest" \
-  --args="--tools-file=/app/tools.yaml,--address=0.0.0.0,--port=8080" \
+  --args="--config=/app/tools.yaml,--address=0.0.0.0,--port=8080,--enable-api" \
   --min-instances=1 --allow-unauthenticated
 echo "TOOLBOX_URL=$(gcloud run services describe before-monday-toolbox --project $PROJECT --region $REGION --format='value(status.url)')"
