@@ -1,0 +1,322 @@
+{
+  "intake": {
+    "summary": "Per the paralegal's note: emergency boiler shutdown, ceiling leak. Block not given; metro-wide search forced.",
+    "block_address": null,
+    "census_tract_geoid": null,
+    "borough": null,
+    "hearing_at": null,
+    "hearing_in_hours": null,
+    "notice": {
+      "type": null,
+      "served_on": null,
+      "days_given": null,
+      "rent_owed_usd": null
+    },
+    "hazards": [
+      "boiler",
+      "leak"
+    ],
+    "household": {
+      "children": null,
+      "income_band": "unknown",
+      "residential": true
+    },
+    "urgency": {
+      "score": 15,
+      "reasons": [
+        "Health-related conditions reported (tenant's account): boiler"
+      ]
+    }
+  },
+  "screening": [
+    {
+      "rule": "residential",
+      "result": "pass",
+      "effect": "All 4 funds and 3 statutes in the data cover residential tenants only."
+    },
+    {
+      "rule": "service_region_5_boroughs",
+      "result": "unknown",
+      "effect": "All 4 funds serve New York City (5 Boroughs) or a subset."
+    },
+    {
+      "rule": "bronx_or_brooklyn",
+      "result": "unknown",
+      "effect": "BUL-NY-04 serves Bronx & Brooklyn only."
+    },
+    {
+      "rule": "income_le_200_fpl",
+      "result": "unknown",
+      "effect": "BUL-NY-01, BUL-NY-02, BUL-NY-03 require <=200% FPL; unknown income means pending_income, never a guess."
+    },
+    {
+      "rule": "open_habitability_case",
+      "result": "fail",
+      "effect": "BUL-NY-02 and BUL-NY-04 require an open habitability case; without one they are ineligible and the fallback (draft 311) turns on."
+    },
+    {
+      "rule": "rent_demand_14_day",
+      "result": "unknown",
+      "effect": "STAT-NY-02 text mandates a 14-day written rent demand before a residential nonpayment filing."
+    },
+    {
+      "rule": "rent_demand_or_index_number",
+      "result": "fail",
+      "effect": "BUL-NY-03 requires a 14-day rent demand or a Housing Court index number; otherwise pending_documents."
+    }
+  ],
+  "evidence": [],
+  "excluded": [
+    {
+      "request_id": "DECOY-NEWY-01",
+      "exclusion_reason": "Excluded: Commercial property, not a residential tenancy",
+      "similarity": 0.4327
+    },
+    {
+      "request_id": "DECOY-NEWY-03",
+      "exclusion_reason": "Excluded: Commercial property, not a residential tenancy",
+      "similarity": 0.2758
+    },
+    {
+      "request_id": "NYC-19346368",
+      "exclusion_reason": "No block or tract given: cannot place this record near the tenant",
+      "similarity": 0.2248
+    },
+    {
+      "request_id": "NYC-19350509",
+      "exclusion_reason": "No block or tract given: cannot place this record near the tenant",
+      "similarity": 0.2159
+    },
+    {
+      "request_id": "NYC-19350492",
+      "exclusion_reason": "No block or tract given: cannot place this record near the tenant",
+      "similarity": 0.2106
+    },
+    {
+      "request_id": "DECOY-NEWY-04",
+      "exclusion_reason": "Excluded: Closed - Abated on 2026-06-18, no active hazard to corroborate",
+      "similarity": 0.2091
+    },
+    {
+      "request_id": "NYC-19346349",
+      "exclusion_reason": "No block or tract given: cannot place this record near the tenant",
+      "similarity": 0.2089
+    },
+    {
+      "request_id": "NYC-19346278",
+      "exclusion_reason": "No block or tract given: cannot place this record near the tenant",
+      "similarity": 0.2081
+    },
+    {
+      "request_id": "NYC-19350342",
+      "exclusion_reason": "No block or tract given: cannot place this record near the tenant",
+      "similarity": 0.208
+    },
+    {
+      "request_id": "NYC-19350190",
+      "exclusion_reason": "No block or tract given: cannot place this record near the tenant",
+      "similarity": 0.2079
+    },
+    {
+      "request_id": "NYC-19350194",
+      "exclusion_reason": "No block or tract given: cannot place this record near the tenant",
+      "similarity": 0.2075
+    },
+    {
+      "request_id": "NYC-19350538",
+      "exclusion_reason": "No block or tract given: cannot place this record near the tenant",
+      "similarity": 0.2054
+    },
+    {
+      "request_id": "DECOY-NEWY-02",
+      "exclusion_reason": "Excluded: Commercial property, not a residential tenancy",
+      "similarity": 0.2054
+    },
+    {
+      "request_id": "NYC-19346279",
+      "exclusion_reason": "No block or tract given: cannot place this record near the tenant",
+      "similarity": 0.2045
+    },
+    {
+      "request_id": "DECOY-NEWY-07",
+      "exclusion_reason": "Excluded: Closed - No Violation on 2026-08-22, no active hazard to corroborate",
+      "similarity": 0.2009
+    },
+    {
+      "request_id": "NYC-19350357",
+      "exclusion_reason": "No block or tract given: cannot place this record near the tenant",
+      "similarity": 0.1963
+    },
+    {
+      "request_id": "NYC-19346281",
+      "exclusion_reason": "No block or tract given: cannot place this record near the tenant",
+      "similarity": 0.1915
+    },
+    {
+      "request_id": "DECOY-NEWY-05",
+      "exclusion_reason": "Excluded: Closed - Abated on 2026-07-09, no active hazard to corroborate",
+      "similarity": 0.1886
+    },
+    {
+      "request_id": "NYC-19346353",
+      "exclusion_reason": "No block or tract given: cannot place this record near the tenant",
+      "similarity": 0.1862
+    },
+    {
+      "request_id": "NYC-19350355",
+      "exclusion_reason": "No block or tract given: cannot place this record near the tenant",
+      "similarity": 0.183
+    }
+  ],
+  "evidence_strength": {
+    "level": "none",
+    "rule": "strong: >=1 eligible open residential 311 record on the same block with distance <= 0.85; moderate: eligible records in the same tract only, or best distance in (0.85, 0.90]; none: nothing eligible in the tract, or best distance > 0.90. Distance is the search_complaints distance (lower is closer).",
+    "inputs": {
+      "eligible_same_block": 0,
+      "eligible_same_tract": 0,
+      "best_distance": null
+    }
+  },
+  "statutes": [
+    {
+      "statute_section_id": "STAT-NY-01",
+      "code_citation": "NYC Admin. Code § 26-1302 & § 27-2115",
+      "ordinance_title": "NYC Right to Counsel & Housing Maintenance Code Hazard Classes",
+      "protection": "Guarantees free Housing Court counsel for NYC residential households <=200% FPL and requires immediate correction (24 hours for Class C heat/hot-water/lead hazards; 30 days for Class B mold/leaks).",
+      "applies_because": "Per the intake, the tenant's account reports conditions that may fall under the hazard classes: boiler, leak."
+    },
+    {
+      "statute_section_id": "STAT-NY-02",
+      "code_citation": "NY RPAPL § 711(2) & RPL § 235-b",
+      "ordinance_title": "New York 14-Day Written Rent Demand & Warranty of Habitability",
+      "protection": "Mandates a 14-day written rent demand prior to residential nonpayment filing and entitles tenants to statutory rent abatement for conditions dangerous, hazardous, or detrimental to life, health, or safety.",
+      "applies_because": "warranty of habitability: the tenant's account reports boiler, leak."
+    }
+  ],
+  "funds": [
+    {
+      "bulletin_id": "BUL-NY-03",
+      "program_name": "CityFHEPS Prevention & Housing Court Arrears Pathway",
+      "administering_agency": "NYC DSS Homebase Network",
+      "status": "pending_documents",
+      "why": "Address needed to confirm the service region \"New York City (5 Boroughs)\". Bulletin limits this fund to households <=200% FPL; income not yet confirmed. Bulletin requires a 14-day rent demand or a Housing Court index number; neither is confirmed in the intake.",
+      "max_usd": 18000,
+      "intake_url": "https://nyc.gov/site/hra",
+      "rank": 1
+    },
+    {
+      "bulletin_id": "BUL-NY-01",
+      "program_name": "NYC Human Resources Administration Emergency Assistance (One Shot Deal)",
+      "administering_agency": "NYC Department of Social Services",
+      "status": "pending_documents",
+      "why": "Address needed to confirm the service region \"New York City (5 Boroughs)\". Bulletin limits this fund to households <=200% FPL; income not yet confirmed.",
+      "max_usd": 15000,
+      "intake_url": "https://access.nyc.gov",
+      "rank": 2
+    },
+    {
+      "bulletin_id": "BUL-NY-04",
+      "program_name": "Emergency Repair Program Tenant Stabilization & Escrow Clinic",
+      "administering_agency": "BronxWorks & RiseBoro Legal Clinic",
+      "status": "ineligible",
+      "why": "Requires an open habitability case (requires_open_habitability_case); no eligible open residential 311/HPD record was found on this block or tract.",
+      "max_usd": 5500,
+      "intake_url": "https://bronxworks.org",
+      "rank": 3
+    },
+    {
+      "bulletin_id": "BUL-NY-02",
+      "program_name": "NYC Local Law 136 Right to Counsel & HPD Class C Spiegel Defense",
+      "administering_agency": "The Legal Aid Society of New York",
+      "status": "ineligible",
+      "why": "Requires an open habitability case (requires_open_habitability_case); no eligible open residential 311/HPD record was found on this block or tract.",
+      "max_usd": 4000,
+      "intake_url": "https://legalaidnyc.org",
+      "rank": 4
+    }
+  ],
+  "next_steps": {
+    "days_0_3": [
+      "Attorney reviews this brief and verifies the intake facts against the papers.",
+      "Paralegal reviews the drafted 311/HPD complaint with the tenant; the tenant decides whether to file it."
+    ],
+    "days_4_14": [
+      "Collect the missing document for BUL-NY-03: Address needed to confirm the service region \"New York City (5 Boroughs)\". Bulletin limits this fund to households <=200% FPL; income not yet confirmed. Bulletin requires a 14-day rent demand or a Housing Court index number; neither is confirmed in the intake.",
+      "Collect the missing document for BUL-NY-01: Address needed to confirm the service region \"New York City (5 Boroughs)\". Bulletin limits this fund to households <=200% FPL; income not yet confirmed.",
+      "Collect the photo checklist from the tenant."
+    ],
+    "days_15_plus": [
+      "Re-run the block search after an HPD inspection to look for a new open record.",
+      "Re-check fund status if income, documents or the hearing date change."
+    ]
+  },
+  "attorney_options": [
+    "Funds pending documents or income: BUL-NY-03, BUL-NY-01.",
+    "Relocation or ongoing rent help: BUL-NY-03 bulletin text covers ongoing monthly rent supplements.",
+    "No corroborating record yet: a drafted 311/HPD complaint and photo checklist are in the brief."
+  ],
+  "tract": {
+    "severe_rent_burden_rate": null,
+    "rent_burden_pctile_in_metro": null,
+    "annual_filings_modeled": null,
+    "open_residential_311_count": null,
+    "silent_distress_flag": null,
+    "provenance_note": "Tract not identified: no tract figures. Eviction filing figures, when shown, are modeled."
+  },
+  "equity_note": "Tract not identified, so no tract equity note. Precomputed equity audit: the 311-gated top 20 tracts and the need-ranked top 20 overlap on 3 of 20.",
+  "fallback": {
+    "needed": true,
+    "draft_311_complaint": "DRAFT for paralegal review. Not filed.\nLocation: address to be confirmed, dwelling unit to be added at filing.\nConditions reported (tenant's account), in inspector register:\n- § 27-2033 ADM CODE PROVIDE READY ACCESS TO BUILDINGS HEATING SYSTEM DOOR LOCKED AT BASEMENT AT BOILER ROOM\n- § 27-2026, 2027 HMC: PROPERLY REPAIR THE SOURCE AND ABATE THE EVIDENCE OF A WATER LEAK",
+    "photo_checklist": [
+      "Photo of the locked boiler-room door",
+      "Photo of the leak source and the water damage below it; short video if it is dripping",
+      "Route meanwhile: BUL-NY-01 and BUL-NY-03 do not require an open case."
+    ]
+  },
+  "evidence_boundary": "What this cannot prove: 311/HPD records are block-level, not unit-level, so they show conditions reported on the block, not in the tenant's unit. Eviction filing numbers are modeled baselines, not this tenant's docket. Facts from the intake are the tenant's account and papers; the attorney must verify them.",
+  "memo_markdown": "# Tenant Stabilization Brief\n\n**DRAFT for paralegal review. For the attorney.**\n\n**Intake (tenant's account):** Per the paralegal's note: emergency boiler shutdown, ceiling leak. Block not given; metro-wide search forced.\n**Block:** Not found in the data · **Tract:** Not found in the data · **Borough:** Not found in the data\n**Hearing:** Not found in the data\n\n## Evidence: none\nRule: strong: >=1 eligible open residential 311 record on the same block with distance <= 0.85; moderate: eligible records in the same tract only, or best distance in (0.85, 0.90]; none: nothing eligible in the tract, or best distance > 0.90. Distance is the search_complaints distance (lower is closer).\nInputs: same-block eligible 0, same-tract eligible 0, best distance None.\n- No open residential 311 complaint matches this block.\n\n**Thrown back:** `DECOY-NEWY-01` (Excluded: Commercial property, not a residential tenancy); `DECOY-NEWY-03` (Excluded: Commercial property, not a residential tenancy); `NYC-19346368` (No block or tract given: cannot place this record near the tenant); `NYC-19350509` (No block or tract given: cannot place this record near the tenant); `NYC-19350492` (No block or tract given: cannot place this record near the tenant); `DECOY-NEWY-04` (Excluded: Closed - Abated on 2026-06-18, no active hazard to corroborate); `NYC-19346349` (No block or tract given: cannot place this record near the tenant); `NYC-19346278` (No block or tract given: cannot place this record near the tenant); `NYC-19350342` (No block or tract given: cannot place this record near the tenant); `NYC-19350190` (No block or tract given: cannot place this record near the tenant); `NYC-19350194` (No block or tract given: cannot place this record near the tenant); `NYC-19350538` (No block or tract given: cannot place this record near the tenant); and 8 more listed in the brief.\n\n## Law\n- `STAT-NY-01` NYC Admin. Code § 26-1302 & § 27-2115: Per the intake, the tenant's account reports conditions that may fall under the hazard classes: boiler, leak.\n- `STAT-NY-02` NY RPAPL § 711(2) & RPL § 235-b: warranty of habitability: the tenant's account reports boiler, leak.\n\n## Funds (status decided by rule)\n1. `BUL-NY-03` CityFHEPS Prevention & Housing Court Arrears Pathway: **pending_documents**. Address needed to confirm the service region \"New York City (5 Boroughs)\". Bulletin limits this fund to households <=200% FPL; income not yet confirmed. Bulletin requires a 14-day rent demand or a Housing Court index number; neither is confirmed in the intake.\n2. `BUL-NY-01` NYC Human Resources Administration Emergency Assistance (One Shot Deal): **pending_documents**. Address needed to confirm the service region \"New York City (5 Boroughs)\". Bulletin limits this fund to households <=200% FPL; income not yet confirmed.\n3. `BUL-NY-04` Emergency Repair Program Tenant Stabilization & Escrow Clinic: **ineligible**. Requires an open habitability case (requires_open_habitability_case); no eligible open residential 311/HPD record was found on this block or tract.\n4. `BUL-NY-02` NYC Local Law 136 Right to Counsel & HPD Class C Spiegel Defense: **ineligible**. Requires an open habitability case (requires_open_habitability_case); no eligible open residential 311/HPD record was found on this block or tract.\n\n## Attorney options (to weigh, not advice)\n- Funds pending documents or income: BUL-NY-03, BUL-NY-01.\n- Relocation or ongoing rent help: BUL-NY-03 bulletin text covers ongoing monthly rent supplements.\n- No corroborating record yet: a drafted 311/HPD complaint and photo checklist are in the brief.\n\n## Tract context\nSevere rent burden None, percentile in metro None; annual filings (modeled, not this case) None; open residential 311 None.\n\n_Equity note:_ Tract not identified, so no tract equity note. Precomputed equity audit: the 311-gated top 20 tracts and the need-ranked top 20 overlap on 3 of 20.\n\n_What this cannot prove: 311/HPD records are block-level, not unit-level, so they show conditions reported on the block, not in the tenant's unit. Eviction filing numbers are modeled baselines, not this tenant's docket. Facts from the intake are the tenant's account and papers; the attorney must verify them._",
+  "trace": [
+    {
+      "step": "extract_intake",
+      "status": "done",
+      "why": "facts extracted and redacted",
+      "ms": 900
+    },
+    {
+      "step": "rewrite_for_search",
+      "status": "done",
+      "why": "§ 27-2033 ADM CODE PROVIDE READY ACCESS TO BUILDINGS HEATING SYSTEM DOOR LOCKED AT BASEMENT AT BOILER ROOM; § 27-2026, 2",
+      "ms": 5
+    },
+    {
+      "step": "search_block_evidence",
+      "status": "done",
+      "why": "metro top 20 + tract top 20",
+      "ms": 2400
+    },
+    {
+      "step": "get_tract_context",
+      "status": "skipped",
+      "why": "no tract given",
+      "ms": 0
+    },
+    {
+      "step": "evidence_filter",
+      "status": "done",
+      "why": "0 kept, 20 thrown back; strength none",
+      "ms": 0
+    },
+    {
+      "step": "grounding_check",
+      "status": "done",
+      "why": "memo built from brief fields only",
+      "ms": 0
+    },
+    {
+      "step": "assemble_brief",
+      "status": "done",
+      "why": "rules applied in Python",
+      "ms": 0
+    }
+  ]
+}
