@@ -28,6 +28,7 @@ from google.adk.agents import Agent  # noqa: E402
 from google.adk.tools.tool_context import ToolContext  # noqa: E402
 
 import assemble as asm  # noqa: E402
+from reference import BLOCK_TRACTS  # noqa: E402
 from intake import normalize_intake, redact  # noqa: E402
 from intake import rewrite_for_search as _rewrite  # noqa: E402
 
@@ -66,6 +67,8 @@ def extract_intake(summary: str, block_address: str = "", census_tract_geoid: st
     if not (block_address or census_tract_geoid) and not search_without_block:
         # Agent rule 14, enforced in code: ask one short question before any lookup.
         return {"ask": "Which block is the building on? (Or say to search without a block.)"}
+    if search_without_block and not (block_address or census_tract_geoid) and not hazards:
+        return {"ask": "Which conditions should I search for? (Include the ones from the earlier message.)"}
     t0 = time.time()
     raw = {
         "summary": summary, "block_address": block_address, "census_tract_geoid": census_tract_geoid,
@@ -84,17 +87,18 @@ def extract_intake(summary: str, block_address: str = "", census_tract_geoid: st
     # Per-turn scratch lives in temp: keys (never persisted). Each tool call writes its own key so parallel
     # Toolbox calls cannot overwrite each other; _collect() merges them.
     st["temp:intake"] = ix
+    st["temp:intake"] = _resolved_intake(st, [])
+    ix = st["temp:intake"]
     _put_trace(st, {"step": "extract_intake", "status": "done",
                     "why": "facts extracted and redacted" + (f" ({'; '.join(redaction_log)})" if redaction_log else ""),
                     "ms": int((time.time() - t0) * 1000)}, "0a")
     _put_trace(st, {"step": "rewrite_for_search", "status": "done" if rw["query"] else "skipped",
                     "why": rw["query"][:160] or "no hazards reported", "ms": 0}, "0b")
+    st["temp:queries"] = list(dict.fromkeys(q for q in (rw["query"], "; ".join(hazards or [])) if q))
     _publish_partial(st, "running")
     missing = [k for k, v in (("block or tract", block_address or census_tract_geoid),
                               ("hearing date", hearing_at)) if not v]
-    queries = [q for q in (rw["query"], "; ".join(hazards or [])) if q]
-    return {"intake": ix, "search_queries": list(dict.fromkeys(queries)), "hazard_tags": rw["hazard_tags"],
-            "missing": missing}
+    return {"intake": ix, "hazard_tags": rw["hazard_tags"], "missing": missing, "next_calls": _next_calls(st)}
 
 
 def _put_trace(st, entry: dict, cid: str) -> None:
@@ -108,6 +112,8 @@ def _collect(st) -> tuple[list, dict | None, dict | None, list]:
         v = d[k]
         if k.startswith("temp:res:search_block_evidence:"):
             rows += v or []
+        elif k.startswith("temp:res:list_blocks:"):
+            pass
         elif k.startswith("temp:res:get_tract_context:") and v:
             tract = v[0]
         elif k.startswith("temp:res:get_equity_summary:"):
@@ -117,15 +123,60 @@ def _collect(st) -> tuple[list, dict | None, dict | None, list]:
     return rows, tract, equity, trace
 
 
-def _publish_partial(st, status: str) -> None:
-    """Stream: write a partial Brief to the single `brief` state key after each step (rules still in Python)."""
+def _attempted(st, name: str) -> bool:
+    return any(k.startswith(f"temp:done:{name}:") for k in st.to_dict())
+
+
+def _resolved_intake(st, rows) -> dict:
+    """The intake with its tract filled in from the data when only a block was given."""
+    ix = dict(st["temp:intake"])
+    block = ix.get("block_address")
+    if ix.get("census_tract_geoid") or not block:
+        return ix
+    nb = asm.norm_block(block)
+    cands = list(rows) + [{"block_address": k, "census_tract_geoid": v} for k, v in BLOCK_TRACTS.items()]
+    for k, v in st.to_dict().items():
+        if k.startswith("temp:res:list_blocks:"):
+            cands += v or []
+    geoid = next((asm.normalize_geoid(r.get("census_tract_geoid")) for r in cands
+                  if r.get("census_tract_geoid") and asm.norm_block(r.get("block_address")) == nb), None)
+    if geoid:
+        ix["census_tract_geoid"] = geoid
+        ix["borough"] = asm.normalize_borough(ix.get("borough"), geoid)
+    return ix
+
+
+def _next_calls(st) -> list[dict]:
+    """Lookups the brief still needs, decided in code (not left to the model)."""
     if not st.get("temp:intake"):
+        return []
+    rows, tract, equity, _ = _collect(st)
+    ix = _resolved_intake(st, rows)
+    geoid, block = ix.get("census_tract_geoid") or "", ix.get("block_address") or ""
+    queries = st.get("temp:queries") or []
+    calls = []
+    if queries and not _attempted(st, "search_block_evidence"):
+        calls += [{"tool": "search_block_evidence",
+                   "args": {"query": q, "census_tract_geoid": geoid, "block_address": block}} for q in queries]
+    if not geoid and block and not queries and not _attempted(st, "list_blocks"):
+        calls.append({"tool": "list_blocks", "args": {}})
+    if geoid and tract is None and not _attempted(st, "get_tract_context"):
+        calls.append({"tool": "get_tract_context", "args": {"census_tract_geoid": geoid}})
+    if equity is None and not _attempted(st, "get_equity_summary"):
+        calls.append({"tool": "get_equity_summary", "args": {}})
+    return calls
+
+
+def _publish_partial(st, status: str) -> None:
+    """Stream: write a partial Brief to the single `brief` state key after each step (rules still in Python).
+    Never runs after the final brief of this turn is written, so the stored brief stays final."""
+    if not st.get("temp:intake") or st.get("temp:final"):
         return
     rows, tract, equity, trace = _collect(st)
     if status == "running":
         trace.append({"step": "assemble_brief", "status": "running", "why": "waiting for data lookups", "ms": 0})
     try:
-        b = asm.assemble_brief(st["temp:intake"], rows, tract, equity=equity, trace=trace)
+        b = asm.assemble_brief(_resolved_intake(st, rows), rows, tract, equity=equity, trace=trace)
         d = b.model_dump(mode="json")
         d["trace"] = trace  # partial: only the steps that have run
         st["brief"] = d
@@ -161,9 +212,14 @@ def assemble_brief(tool_context: ToolContext) -> dict:
     st = tool_context.state
     if not st.get("temp:intake"):
         return {"error": "extract_intake has not run in this session"}
+    calls = _next_calls(st)
+    if calls:
+        return {"status": "lookups_missing", "next_calls": calls,
+                "note": "Make these calls (in parallel), then call assemble_brief again."}
     rows, tract, equity, trace = _collect(st)
-    b = asm.assemble_brief(st["temp:intake"], rows, tract, equity=equity, trace=trace)
+    b = asm.assemble_brief(_resolved_intake(st, rows), rows, tract, equity=equity, trace=trace)
     st["brief"] = b.model_dump(mode="json")
+    st["temp:final"] = True
     return {
         "evidence_strength": b.evidence_strength.model_dump(),
         "evidence": [{"request_id": e.request_id, "block_address": e.block_address,
@@ -248,6 +304,7 @@ def _after_tool(tool, args, tool_context, tool_response):
     st = tool_context.state
     cid = getattr(tool_context, "function_call_id", None) or f"{time.time():.6f}"
     ms = int((time.time() - st.get(f"temp:_t0_{name}", time.time())) * 1000)
+    st[f"temp:done:{name}:{cid}"] = True
     rows = _rows(tool_response)
     if rows is None:
         _put_trace(st, {"step": name, "status": "skipped",
@@ -263,6 +320,11 @@ def _after_tool(tool, args, tool_context, tool_response):
                                                 "eligible", "exclusion_reason")} for r in rows[:12]]}
     if name == "get_tract_context":
         return {"tract": rows[0]} if rows else {"tract": None, "note": "tract not found in tract_context"}
+    if name == "list_blocks":
+        nb = asm.norm_block((st.get("temp:intake") or {}).get("block_address"))
+        hits = [r for r in rows if nb and asm.norm_block(r.get("block_address")) == nb]
+        return {"blocks_in_data": len(rows), "matches_for_intake_block": hits,
+                "next_calls": _next_calls(st)}
     return None
 
 
