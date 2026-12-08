@@ -6,6 +6,7 @@ Static site, no build step.
 python3 -m http.server 5173 --bind 127.0.0.1 -d frontend
 ```
 
+- Pages: `index.html` (simple: story → brief → follow-ups), `test-cases.html` (manual cases, claim/report via GitHub issues), `chain.html` (tool trace + checks), `full.html` (step UI for the video).
 - Offline demo: http://127.0.0.1:5173/?agent=fixtures
 - Live agent: start `adk api_server --port 8000 --allow_origins=http://127.0.0.1:5173` from the folder above the agent package, then open http://127.0.0.1:5173/ (default agent URL `http://127.0.0.1:8000`). Override with `?agent=<url>&app=<name>&user=<id>` or `config.js`.
 
