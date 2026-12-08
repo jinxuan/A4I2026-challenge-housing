@@ -423,6 +423,7 @@ function mapLegend() {
 }
 function binColor(v) { return typeof v !== "number" ? "#eee" : SEQ[v < 0.15 ? 0 : v < 0.25 ? 1 : v < 0.35 ? 2 : v < 0.45 ? 3 : 4]; }
 
+const CAT311 = ["Heat / hot water", "Leaks / plumbing", "Electrical", "Unsanitary", "Other"];
 function mapSvg({ here = null, marks = [] } = {}) {
   const fc = state.tracts;
   if (!fc) return '<div class="empty">Loading tract shapes…</div>';
@@ -457,14 +458,18 @@ function mapSvg({ here = null, marks = [] } = {}) {
   // Context layer only: ZIP-level HPD 311 request counts (all statuses). Never evidence; no request_id.
   const hist = state.show311 && state.hist311;
   const histSvg = !hist ? "" : (hist.zips || []).filter((z) => z.zip !== "12345" && z.lon >= x0 && z.lon <= x1 && z.lat >= y0 && z.lat <= y1).map((z) => {
-    const n = (z.counts?.["2025"] || []).reduce((a, b) => a + b, 0);
-    const heat = (z.counts?.["2025"] || [])[0] || 0;
+    const row = z.counts?.[String(state.y311 || 2025)] || [];
+    const ci = state.c311 ?? -1;
+    const n = ci < 0 ? row.reduce((a, b) => a + b, 0) : row[ci] || 0;
+    const heat = row[0] || 0;
     if (!n) return "";
     const [cx, cy] = P([z.lon, z.lat]).split(",").map(Number);
-    return `<circle cx="${cx}" cy="${cy}" r="${(Math.sqrt(n) / 12).toFixed(1)}" fill="#b5532a" fill-opacity="0.28" stroke="#b5532a" stroke-width="0.6" pointer-events="visiblePainted"><title>ZIP ${esc(z.zip)} · 2025 HPD 311 requests: ${n} (heat ${heat}) · neighborhood context, not evidence</title></circle>`;
+    return `<circle cx="${cx}" cy="${cy}" r="${(Math.sqrt(n) / (ci < 0 ? 9 : 5)).toFixed(1)}" fill="#b5532a" fill-opacity="0.38" stroke="#b5532a" stroke-width="0.6" pointer-events="visiblePainted"><title>ZIP ${esc(z.zip)} · ${state.y311 || 2025} HPD 311 requests${ci < 0 ? "" : " (" + CAT311[ci] + ")"}: ${n} (heat ${heat}) · neighborhood context, not evidence</title></circle>`;
   }).join("");
-  const toggle = `<button class="btn ghost" data-act="h311" style="font-size:12px;margin-bottom:6px">${state.show311 ? "Hide" : "Show"} 311 history by ZIP (2025)</button>`;
-  const note = state.show311 ? `<p class="muted" style="font-size:12px;margin-top:4px">Circles: HPD 311 requests per ZIP in 2025, all statuses (NYC Open Data erm2-nwe9). Neighborhood context only, not cited as evidence.</p>` : "";
+  const sel = (id, opts, cur) => `<select data-ctl="${id}" style="font-size:12px;margin-left:6px">${opts.map(([v, l]) => `<option value="${v}"${String(v) === String(cur) ? " selected" : ""}>${l}</option>`).join("")}</select>`;
+  const ctrls = !hist ? "" : sel("c311", [[-1, "All housing"], ...CAT311.map((l, i) => [i, l])], state.c311 ?? -1) + sel("y311", (hist.years || []).map((y) => [y, y === hist.partialYear ? `${y} (partial)` : y]), state.y311 || 2025);
+  const toggle = `<div style="margin-bottom:6px"><button class="btn ghost" data-act="h311" style="font-size:12px">${state.show311 ? "Hide" : "Show"} 311 history by ZIP</button>${ctrls}</div>`;
+  const note = state.show311 ? `<p class="muted" style="font-size:12px;margin-top:4px">Circles: HPD 311 requests per ZIP in ${state.y311 || 2025}, all statuses (NYC Open Data erm2-nwe9). Neighborhood context only, not cited as evidence.</p>` : "";
   return `<div class="map">${toggle}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the 168 NYC tracts shaded by severe rent burden">${paths.join("")}${histSvg}${hereSvg}${markSvg}</svg>${note}</div>`;
 }
 
@@ -630,6 +635,7 @@ document.addEventListener("keydown", (ev) => {
 });
 document.addEventListener("input", (ev) => { if (ev.target.id === "transcript") state.transcript = ev.target.value; });
 document.addEventListener("change", (ev) => {
+  if (ev.target.dataset?.ctl) { state[ev.target.dataset.ctl] = Number(ev.target.value); render(); return; }
   if (ev.target.id === "upload") { state.files.push(...ev.target.files); ev.target.value = ""; render(); }
 });
 
