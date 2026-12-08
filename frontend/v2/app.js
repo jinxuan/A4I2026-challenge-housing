@@ -37,10 +37,6 @@ let cases = [];
 
 const SEEDS = [
   { l: "A", owner: "mk", title: "Mold and a leak, child coughing", updated: "1h ago" },
-  { l: "C", owner: "jt", title: "No hot water, boiler room locked", updated: "25m ago" },
-  { l: "B", owner: "jt", title: "No heat, never called 311", updated: "2h ago" },
-  { l: "F", owner: "rs", title: "Rent arrears only", updated: "yesterday", sent: true },
-  { l: "D", owner: "mk", title: "Boiler shutdown, block not given", updated: "3h ago" },
 ];
 
 function status(c) {
