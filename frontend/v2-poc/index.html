@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monday Navigator · V2 homepage POCs</title>
+<style>
+  body { margin:0; font:15px/1.55 -apple-system,BlinkMacSystemFont,"Inter",sans-serif; background:#f3f4f1; color:#1d2320; }
+  main { max-width:1040px; margin:0 auto; padding:48px 24px; }
+  h1 { margin:0 0 6px; font-size:28px; } p.l { color:#5b6662; margin:0 0 28px; max-width:720px; }
+  .g { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  a.c { display:block; background:#fff; border:1px solid #e1e4df; border-radius:16px; padding:18px; color:inherit; text-decoration:none; transition:transform .15s, box-shadow .15s; }
+  a.c:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(0,0,0,.07); }
+  .sw { height:110px; border-radius:10px; margin-bottom:14px; display:grid; gap:4px; padding:8px; }
+  .a .sw { background:#13261f; grid-template-columns:1fr 2fr 1.6fr; } .a .sw i { background:#e9eeeb; border-radius:4px; } .a .sw i:first-child { background:#2b3f37; }
+  .b .sw { background:#faf7f2; border:1px solid #eee5d8; grid-template-rows:1fr 1fr 1fr; padding:10px 40px; } .b .sw i { background:#fff; border:1px solid #eadfcf; border-radius:8px; } .b .sw i:nth-child(2) { background:#f8e9df; }
+  .c .sw { background:#0f1724; grid-template-rows:30px 1fr; grid-template-columns:1fr 2.2fr; } .c .sw i:first-child { grid-column:1/3; background:repeating-linear-gradient(90deg,#2a3a56 0 30px,transparent 30px 36px); border-radius:4px; } .c .sw i { background:#eef2f7; border-radius:4px; } .c .sw i:nth-child(2) { background:#fff; }
+  h2 { margin:0 0 4px; font-size:18px; } .k { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#8a8f8c; }
+  ul { margin:10px 0 0; padding-left:18px; color:#4b5551; font-size:14px; } li { margin:3px 0; }
+  .note { margin-top:28px; font-size:13px; color:#5b6662; background:#fff; border:1px solid #e1e4df; border-radius:12px; padding:14px 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>V2 homepage · three directions</h1>
+  <p class="l">Same scripted case in all three (README, Thursday 3:40pm): the agent notices the block is missing and asks, runs the pipeline with visible steps, then notices income is missing and asks again. Click <b>Use README example</b> → <b>Send</b>, then answer with the chips. Follow-up chips appear at the end.</p>
+  <a class="c" href="d-desk.html" style="margin-bottom:16px;border-color:#b4532a"><div class="k" style="color:#b4532a">D · picked direction</div><h2>Intake desk: dashboard + B-style conversation</h2>
+    <ul><li>Dashboard of the desk's cases: hearing clock, status, evidence, funds, owner; My cases / Whole desk; switch paralegal top-right</li><li>Open a case → its conversation replays, then continues where it stopped (waiting on block, on income, or follow-ups)</li><li>Answers update the case status on the dashboard</li></ul></a>
+  <div class="g">
+    <a class="c a" href="a-workbench.html"><div class="sw"><i></i><i></i><i></i></div><div class="k">A</div><h2>Workbench</h2>
+      <ul><li>Three panes: caseload · conversation · live brief</li><li>Brief panel fills section by section with skeletons</li><li>Step list is a collapsible card in the thread</li><li>Feels like a staff tool (Linear / Intercom)</li></ul></a>
+    <a class="c b" href="b-conversation.html"><div class="sw"><i></i><i></i><i></i></div><div class="k">B</div><h2>Conversation</h2>
+      <ul><li>One column, chat first, warm editorial look</li><li>Live activity timeline per turn (Perplexity-style)</li><li>Each finished step drops its result card into the answer</li><li>Context pills pinned under the header</li></ul></a>
+    <a class="c c" href="c-pipeline.html"><div class="sw"><i></i><i></i><i></i></div><div class="k">C</div><h2>Pipeline</h2>
+      <ul><li>Dark band: 8 pipeline nodes light up with live counts</li><li>Conversation in a left rail; asks pause a node (“needs you”)</li><li>Brief is a document on the right with KPIs + section nav</li><li>Best for the demo video: judges see the machinery</li></ul></a>
+  </div>
+  <div class="note">POC only: fixture data from <code>agent/fixtures/scenario_a.json</code> + two decoy rows, fake timings, no agent calls. Whichever you pick gets wired to <code>agent-client.js</code> and the real Brief.</div>
+</main>
+</body>
+</html>

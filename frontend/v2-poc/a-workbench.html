@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V2 · A · Workbench</title>
+<style>
+  :root { --bg:#f4f5f2; --panel:#fff; --ink:#1b2320; --ink2:#5b6662; --line:#e3e6e1; --acc:#1f5c4a; --accsoft:#e6f0ec; --red:#b42318; --redsoft:#fdecea; --amb:#8a5a00; --ambsoft:#fbf1dc; --blue:#2c4f7c; }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; }
+  body { font:14px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; color:var(--ink); background:var(--bg); display:grid; grid-template-rows:52px 1fr; }
+  .mono { font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:12px; }
+  .muted { color:var(--ink2); } .fine { color:var(--ink2); font-size:12px; margin:8px 0 0; }
+  header { display:flex; align-items:center; gap:16px; padding:0 18px; background:#13261f; color:#e9f1ed; }
+  header .logo { font-weight:700; letter-spacing:-.01em; } header .logo span { opacity:.55; font-weight:500; }
+  header .case { margin-left:8px; padding:4px 10px; border-radius:8px; background:rgba(255,255,255,.08); font-size:13px; }
+  header .clock { margin-left:auto; display:flex; align-items:center; gap:8px; font-size:13px; }
+  header .clock b { font-size:17px; color:#ffb4a8; font-variant-numeric:tabular-nums; }
+  .app { display:grid; grid-template-columns:232px minmax(420px,1fr) 440px; min-height:0; }
+  /* left */
+  aside.nav { border-right:1px solid var(--line); background:#fafbf9; padding:14px 10px; overflow:auto; }
+  .newbtn { width:100%; padding:9px; border-radius:10px; border:1px dashed #b9c4bf; background:#fff; font:inherit; font-weight:600; color:var(--acc); cursor:pointer; }
+  .navh { font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink2); margin:18px 8px 6px; }
+  .ci { padding:9px 10px; border-radius:10px; cursor:pointer; margin-bottom:2px; }
+  .ci:hover { background:#eef1ed; } .ci.on { background:var(--accsoft); }
+  .ci .t { font-weight:600; font-size:13px; } .ci .m { font-size:12px; color:var(--ink2); display:flex; justify-content:space-between; }
+  .ci .h { color:var(--red); font-weight:600; }
+  /* center */
+  main { display:flex; flex-direction:column; min-height:0; background:var(--panel); }
+  .thread { flex:1; overflow:auto; padding:22px 26px 10px; }
+  .msg { margin:0 0 16px; max-width:640px; }
+  .msg.user { margin-left:auto; } .msg.user .bub { background:#13261f; color:#fff; border-radius:14px 14px 4px 14px; padding:10px 14px; }
+  .msg.agent .bub { padding:2px 0; }
+  .who { font-size:11px; color:var(--ink2); margin-bottom:4px; font-weight:600; letter-spacing:.03em; }
+  .msg.user .who { text-align:right; }
+  .ask { border:1px solid #c9d9d2; background:var(--accsoft); border-radius:12px; padding:12px 14px; }
+  .ask .q { font-weight:600; margin-bottom:8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { font:inherit; font-size:13px; padding:6px 12px; border-radius:999px; border:1px solid #b9cfc6; background:#fff; color:var(--acc); cursor:pointer; }
+  .chip:hover { background:var(--acc); color:#fff; }
+  .chips.used .chip { opacity:.4; pointer-events:none; }
+  /* progress */
+  .prog { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fbfcfb; }
+  .prog-h { display:flex; align-items:center; gap:8px; padding:9px 12px; font-weight:600; cursor:pointer; }
+  .prog-h .cnt { margin-left:auto; font-weight:500; color:var(--ink2); font-size:12px; font-variant-numeric:tabular-nums; }
+  .prog-bar { height:3px; background:var(--line); } .prog-bar i { display:block; height:100%; background:var(--acc); width:0; transition:width .4s; }
+  .prog ol { list-style:none; margin:0; padding:6px 12px 10px; }
+  .prog.closed ol { display:none; }
+  .st { display:grid; grid-template-columns:18px 1fr auto; gap:8px; padding:5px 0; align-items:start; color:#a2aaa6; }
+  .st.run, .st.done { color:var(--ink); }
+  .st .ic { width:14px; height:14px; border-radius:50%; border:2px solid #cfd5d2; margin-top:3px; }
+  .st.run .ic { border-color:var(--acc); border-right-color:transparent; animation:spin .8s linear infinite; }
+  .st.done .ic { background:var(--acc); border-color:var(--acc); position:relative; }
+  .st.done .ic::after { content:""; position:absolute; left:3px; top:0px; width:3px; height:7px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
+  .st .tool { font-size:11px; color:var(--ink2); }
+  .st .det { display:none; font-size:12px; color:var(--ink2); background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 8px; margin-top:4px; }
+  .st.done .det { display:block; } .st .ms { font-size:11px; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .composer { border-top:1px solid var(--line); padding:12px 18px 14px; }
+  .composer textarea { width:100%; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font:inherit; resize:none; height:84px; }
+  .composer .row { display:flex; gap:8px; align-items:center; margin-top:8px; }
+  .btn { font:inherit; font-weight:600; padding:8px 16px; border-radius:10px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  .btn.pri { background:var(--acc); border-color:var(--acc); color:#fff; } .btn:disabled { opacity:.45; }
+  .fus { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  /* right: brief */
+  aside.brief { border-left:1px solid var(--line); background:#f8f9f7; overflow:auto; }
+  .bh { position:sticky; top:0; background:#f8f9f7; z-index:2; padding:14px 18px 0; border-bottom:1px solid var(--line); }
+  .bh h2 { margin:0; font-size:15px; display:flex; align-items:center; gap:8px; }
+  .bh .draft { font-size:10px; }
+  .tabs { display:flex; gap:2px; margin-top:10px; }
+  .tab { font:inherit; font-size:12px; padding:7px 10px; border:0; background:none; border-bottom:2px solid transparent; color:var(--ink2); cursor:pointer; }
+  .tab.on { color:var(--ink); border-color:var(--acc); font-weight:600; }
+  .tab .n { display:inline-block; min-width:16px; padding:0 4px; border-radius:8px; background:#e5e9e6; font-size:10px; margin-left:3px; }
+  .sec { padding:14px 18px; border-bottom:1px solid var(--line); }
+  .sec h3 { margin:0 0 10px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink2); display:flex; align-items:center; gap:6px; }
+  .sec.wait { opacity:.5; } .sec.wait .body { display:none; }
+  .sec.wait h3::after { content:"waiting"; margin-left:auto; text-transform:none; letter-spacing:0; font-weight:400; }
+  .sec.fresh { animation:flash 1.2s; } @keyframes flash { from { background:#e3f1ea; } to { background:transparent; } }
+  .skel { height:10px; border-radius:6px; background:linear-gradient(90deg,#eceeeb,#f6f7f5,#eceeeb); background-size:200%; animation:sk 1.2s infinite; margin:6px 0; }
+  @keyframes sk { to { background-position:-200% 0; } }
+  /* blocks */
+  .slots { display:grid; grid-template-columns:1fr; gap:4px; }
+  .slot { display:grid; grid-template-columns:12px 130px 1fr; gap:8px; align-items:center; padding:6px 8px; border-radius:8px; background:#fff; border:1px solid var(--line); font-size:13px; }
+  .slot-dot { width:8px; height:8px; border-radius:50%; background:var(--acc); }
+  .slot.need { border-color:#f0b9b2; background:var(--redsoft); } .slot.need .slot-dot { background:var(--red); animation:pulse 1.2s infinite; }
+  .slot.soft { border-color:#ecd7a8; background:var(--ambsoft); } .slot.soft .slot-dot { background:#d39a1e; }
+  @keyframes pulse { 50% { opacity:.3; } }
+  .slot-k { color:var(--ink2); font-size:12px; }
+  .badge { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; }
+  .badge.strong, .badge.eligible { background:var(--accsoft); color:var(--acc); }
+  .badge.pending_income { background:var(--ambsoft); color:var(--amb); } .badge.ineligible { background:#eee; color:#666; }
+  .strength-head { display:flex; gap:8px; align-items:center; } .strength-meter { height:6px; border-radius:4px; background:#e3e8e5; margin:8px 0; } .strength-meter i { display:block; height:100%; border-radius:4px; background:var(--acc); }
+  .strength-facts { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; } .strength-facts div { background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 8px; } .strength-facts b { display:block; font-size:18px; } .strength-facts span { font-size:11px; color:var(--ink2); }
+  .funnel { margin-top:12px; } .fun-row { display:flex; align-items:center; gap:8px; margin:3px 0; font-size:12px; color:var(--ink2); }
+  .fun-bar { background:#cfe0d8; border-radius:4px; padding:2px 6px; min-width:28px; } .fun-row.hot .fun-bar { background:var(--acc); color:#fff; }
+  .fun-out { font-size:12px; color:var(--red); margin-top:6px; }
+  .ev-list, .ex-list, .law-list, .fund-list { display:flex; flex-direction:column; gap:6px; }
+  .ev, .ex, .law, .fund { background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .ev-main, .ex-head, .fund-top, .law-head { display:flex; align-items:center; gap:6px; }
+  .ev-sub { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink2); margin-top:4px; } .ev-sub > span:first-child { flex:1; }
+  .tag { font-size:10px; font-weight:600; padding:1px 6px; border-radius:5px; background:#eef1ef; color:var(--ink2); }
+  .tag.c { background:var(--redsoft); color:var(--red); } .tag.b { background:var(--ambsoft); color:var(--amb); } .tag.same { background:var(--accsoft); color:var(--acc); } .tag.x { background:#f1e6e6; color:#8b2a20; }
+  .dist { width:60px; height:5px; border-radius:3px; background:#eceeeb; display:inline-block; } .dist i { display:block; height:100%; border-radius:3px; background:var(--acc); }
+  .dnum { color:var(--ink2); margin-left:auto; }
+  .ex { border-style:dashed; } .ex-reason { font-size:12px; color:#8b2a20; margin-top:3px; } .ex-text { font-size:12px; color:var(--ink2); font-style:italic; margin-top:3px; }
+  .law-cite { font-size:12px; color:var(--ink2); } .law-title { font-weight:600; margin-top:3px; } .law-text { font-size:12px; color:var(--ink2); margin-top:2px; }
+  .flag { margin-top:6px; font-size:12px; background:var(--ambsoft); color:#5c3b00; padding:5px 8px; border-radius:6px; }
+  .rank { width:18px; height:18px; border-radius:50%; background:#13261f; color:#fff; font-size:11px; display:grid; place-items:center; }
+  .fund-top .badge { margin-left:auto; } .fund-name { font-weight:600; margin-top:4px; } .fund-meta { display:flex; justify-content:space-between; font-size:12px; margin-top:2px; } .amt { font-weight:700; } .fund-why { font-size:12px; color:var(--ink2); margin-top:3px; }
+  .fund.pending_income { background:#fffcf4; }
+  .tract-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; } .tract-stats div { background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px; } .tract-stats b { font-size:17px; display:block; } .tract-stats span { font-size:10px; color:var(--ink2); } .tract-stats em { color:var(--amb); font-style:normal; font-weight:600; }
+  .pbar { position:relative; height:8px; border-radius:4px; margin:14px 0 18px; background:linear-gradient(90deg,#d9ebe2,#f3d7b1,#efb4aa); font-size:10px; color:var(--ink2); display:flex; justify-content:space-between; }
+  .pbar span { margin-top:10px; } .pbar i { position:absolute; top:-4px; width:4px; height:16px; background:#13261f; border-radius:2px; }
+  .boundary { border-left:3px solid var(--blue); background:#fff; padding:8px 12px; border-radius:0 8px 8px 0; font-size:12px; } .boundary b { display:block; margin-bottom:2px; }
+  .draft { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--amb); background:var(--ambsoft); padding:2px 8px; border-radius:6px; }
+  .memo { border:1px solid var(--line); border-radius:10px; background:#fff; } .memo-bar { display:flex; justify-content:space-between; padding:8px 10px; border-bottom:1px solid var(--line); }
+  .memo pre { margin:0; padding:10px 12px; white-space:pre-wrap; font:12px/1.6 ui-monospace,Menlo,monospace; max-height:360px; overflow:auto; }
+  .copy { font:inherit; font-size:12px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+  .equity .eq-bars div { display:grid; grid-template-columns:130px 1fr 44px; gap:8px; align-items:center; font-size:12px; margin:4px 0; } .equity i { display:block; height:10px; border-radius:3px; background:#9bb3aa; } .equity i.hi { background:var(--red); }
+  .answer { background:#fafbf9; border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .answer p { margin:0 0 8px; }
+  .poc { position:fixed; bottom:10px; left:10px; font-size:11px; color:var(--ink2); background:#fff; border:1px solid var(--line); border-radius:8px; padding:4px 8px; }
+  .poc a { color:var(--acc); }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Monday Navigator <span>· intake desk</span></div>
+  <div class="case" id="caseTitle">New intake</div>
+  <div class="clock">Hearing in <b id="clock">—</b></div>
+</header>
+<div class="app">
+  <aside class="nav">
+    <button class="newbtn">+ New intake</button>
+    <div class="navh">Today</div>
+    <div class="ci on"><div class="t">Heat + leak · 3-day notice</div><div class="m"><span id="navBlock">block pending</span><span class="h">Mon 9:00</span></div></div>
+    <div class="ci"><div class="t">Mold, son coughing</div><div class="m"><span>Decatur Ave</span><span class="h">6d</span></div></div>
+    <div class="ci"><div class="t">No hot water · petition</div><div class="m"><span>St Nicholas Ave</span><span>8d</span></div></div>
+    <div class="navh">Yesterday</div>
+    <div class="ci"><div class="t">Rent arrears only</div><div class="m"><span>Andrews Ave</span><span>brief sent</span></div></div>
+    <div class="ci"><div class="t">Commercial lease (declined)</div><div class="m"><span>—</span><span>closed</span></div></div>
+  </aside>
+
+  <main>
+    <div class="thread" id="thread">
+      <div class="msg agent"><div class="who">NAVIGATOR</div><div class="bub">Tell me what the family told you — block, the problem at home, the notice and the hearing. I'll ask for anything I'm missing before I search, and show every step as I go.</div></div>
+    </div>
+    <div class="composer">
+      <div class="fus" id="fus"></div>
+      <textarea id="input" placeholder="Paste or type the intake…"></textarea>
+      <div class="row">
+        <button class="btn" id="ex">Use README example</button>
+        <button class="btn">📎 Notice / photo</button>
+        <button class="btn">🎙 Dictate</button>
+        <span class="muted" style="margin-left:auto;font-size:12px">Nothing stored · names redacted</span>
+        <button class="btn pri" id="send">Send</button>
+      </div>
+    </div>
+  </main>
+
+  <aside class="brief">
+    <div class="bh">
+      <h2>Stabilization Brief <span class="draft">Draft</span></h2>
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-t="all">All</button>
+        <button class="tab" data-t="evidence">Evidence <span class="n" id="nEv">–</span></button>
+        <button class="tab" data-t="law">Law <span class="n" id="nLaw">–</span></button>
+        <button class="tab" data-t="funds">Funds <span class="n" id="nFund">–</span></button>
+        <button class="tab" data-t="memo">Memo</button>
+      </div>
+    </div>
+    <div id="briefBody">
+      <div class="sec wait" data-s="context" data-g="all"><h3>Case context</h3><div class="body"></div></div>
+      <div class="sec wait" data-s="filter" data-g="evidence"><h3>Evidence</h3><div class="body"></div></div>
+      <div class="sec wait" data-s="excl" data-g="evidence"><h3>Thrown back</h3><div class="body"></div></div>
+      <div class="sec wait" data-s="law" data-g="law"><h3>Law</h3><div class="body"></div></div>
+      <div class="sec wait" data-s="funds" data-g="funds"><h3>Funds</h3><div class="body"></div></div>
+      <div class="sec wait" data-s="tract" data-g="all"><h3>Neighborhood</h3><div class="body"></div></div>
+      <div class="sec wait" data-s="memo" data-g="memo"><h3>Memo</h3><div class="body"></div></div>
+      <div class="sec" data-g="all"><div class="body" id="bnd"></div></div>
+    </div>
+  </aside>
+</div>
+<div class="poc">POC A · Workbench · fixture data · <a href="index.html">all designs</a></div>
+
+<script src="shared.js"></script>
+<script src="blocks.js"></script>
+<script>
+const P = POC, H = POC.html;
+const $ = (s) => document.querySelector(s);
+const thread = $("#thread");
+$("#bnd").innerHTML = H.boundary();
+
+// clock: pretend now is Thu 3:40pm, hearing Mon 9:00 = 89h20m
+let mins = 89 * 60 + 20;
+const tick = () => { $("#clock").textContent = `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, "0")}m`; };
+tick(); setInterval(() => { mins--; tick(); }, 60000);
+
+const add = (cls, html) => {
+  const d = document.createElement("div");
+  d.className = "msg " + cls;
+  d.innerHTML = (cls === "user" ? '<div class="who">PARALEGAL</div>' : '<div class="who">NAVIGATOR</div>') + `<div class="bub">${html}</div>`;
+  thread.appendChild(d); thread.scrollTop = thread.scrollHeight; return d;
+};
+const sec = (k) => document.querySelector(`.sec[data-s="${k}"]`);
+const fill = (k, html) => { const s = sec(k); s.classList.remove("wait"); s.classList.remove("fresh"); void s.offsetWidth; s.classList.add("fresh"); s.querySelector(".body").innerHTML = html; };
+const loading = (k) => { const s = sec(k); if (s.classList.contains("wait")) { s.classList.remove("wait"); s.querySelector(".body").innerHTML = '<div class="skel"></div><div class="skel" style="width:70%"></div>'; } };
+
+let pendingAnswer = null;
+const ui = {
+  user: (t) => add("user", P.esc(t)),
+  say: (h) => add("agent", h),
+  busy: (b) => { $("#send").disabled = b; },
+  slots: (list) => fill("context", H.slots(list)),
+  progress(title, steps, onDone) {
+    const d = add("agent", `<div class="prog"><div class="prog-h"><span>⚙</span><span class="ttl">${title}</span><span class="cnt">0/${steps.length}</span></div><div class="prog-bar"><i></i></div><ol>${steps.map((s) => `<li class="st"><span class="ic"></span><div><div>${s.label}</div><div class="tool mono">${P.esc(s.tool)}</div><div class="det">${P.esc(s.detail)}</div></div><span class="ms"></span></li>`).join("")}</ol></div>`);
+    const box = d.querySelector(".prog"), lis = d.querySelectorAll(".st");
+    box.querySelector(".prog-h").onclick = () => box.classList.toggle("closed");
+    let n = 0;
+    const done = P.run(steps, (i, st) => {
+      lis[i].className = "st " + st;
+      if (st === "run") { const k = steps[i].key; if (k === "search") loading("filter"); }
+      if (st === "done") { n++; lis[i].querySelector(".ms").textContent = (steps[i].ms / 1000).toFixed(1) + "s"; box.querySelector(".cnt").textContent = `${n}/${steps.length}`; box.querySelector(".prog-bar i").style.width = (100 * n / steps.length) + "%"; onDone && onDone(steps[i].key); }
+      thread.scrollTop = thread.scrollHeight;
+    }).then(() => { box.querySelector(".ttl").textContent = title + " — done"; setTimeout(() => box.classList.add("closed"), 900); });
+    return { done };
+  },
+  ask(q, chips) {
+    const d = add("agent", `<div class="ask"><div class="q">${q}</div><div class="chips">${chips.map((c) => `<button class="chip">${P.esc(c)}</button>`).join("")}</div></div>`);
+    $("#input").placeholder = "Answer, or pick a suggestion above…";
+    return new Promise((res) => {
+      const finish = (t) => { d.querySelector(".chips").classList.add("used"); pendingAnswer = null; $("#input").value = ""; res(t); };
+      d.querySelectorAll(".chip").forEach((b) => (b.onclick = () => finish(b.textContent)));
+      pendingAnswer = finish;
+    });
+  },
+  stage(k) {
+    if (k === "context") return;
+    if (k === "filter") { fill("filter", H.strength() + H.funnel() + "<div style='height:10px'></div>" + H.evidence()); fill("excl", H.excluded()); $("#nEv").textContent = "15"; $("#navBlock").textContent = "Decatur Ave"; $("#caseTitle").textContent = "Heat + leak · 2700 Block Decatur Ave · Bronx"; }
+    if (k === "tract") fill("tract", H.tract());
+    if (k === "law") { fill("law", H.statutes()); $("#nLaw").textContent = "3"; }
+    if (k === "funds") { fill("funds", H.funds("before")); $("#nFund").textContent = "1/4"; }
+    if (k === "funds2") { fill("funds", H.funds("after")); $("#nFund").textContent = "4/4"; }
+    if (k === "done") fill("memo", H.memo());
+  },
+  answer(k) { add("agent", `<div class="answer">${H.answer(k)}</div>`); },
+  followups(list, pick) {
+    $("#input").placeholder = "Ask a follow-up about this case…";
+    $("#fus").innerHTML = list.map((f, i) => `<button class="chip" data-i="${i}">${P.esc(f.q)}</button>`).join("");
+    $("#fus").querySelectorAll(".chip").forEach((b) => (b.onclick = () => pick(list[b.dataset.i])));
+  },
+};
+
+let started = false;
+$("#ex").onclick = () => { $("#input").value = P.story; };
+$("#send").onclick = () => {
+  const t = $("#input").value.trim(); if (!t) return;
+  if (!started) { started = true; $("#input").value = ""; $("#ex").remove(); P.flow(ui, t); }
+  else if (pendingAnswer) pendingAnswer(t);
+};
+$("#input").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("#send").click(); });
+document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => {
+  document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+  document.querySelectorAll(".sec").forEach((s) => { s.style.display = t.dataset.t === "all" || s.dataset.g === t.dataset.t ? "" : "none"; });
+}));
+</script>
+</body>
+</html>
