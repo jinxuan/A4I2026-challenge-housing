@@ -23,7 +23,7 @@ gcloud config set project <your-project-id>
 **2. Get the code:**
 
 ```
-git clone -b lane/frontend https://github.com/jinxuan/A4I2026-challenge-housing.git
+git clone -b lane/frontend https://github.com/NeuralShard27/A4I2026-challenge-housing.git
 cd A4I2026-challenge-housing
 ```
 
