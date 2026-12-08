@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/.vite*
+.git
+**/.env
+**/.env.*
+!**/.env.example
+data
+notebooks
+docs
+**/__pycache__
+**/.adk

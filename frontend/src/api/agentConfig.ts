@@ -1,5 +1,5 @@
 /**
- * Which agent backend the app talks to. Chosen at runtime on the Provenance page
+ * Which agent backend the app talks to. Chosen at runtime on the Settings page
  * ("Agent connection") and remembered in localStorage; .env values are the defaults.
  *
  *  - mock: deterministic in-browser adapter (fixtures).

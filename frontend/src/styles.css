@@ -440,3 +440,5 @@ details.acc > .acc-body { padding: 0 14px 14px; }
 .captions .caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: text-bottom; background: var(--ink-3); animation: caret 1s steps(2) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .captions .caret { animation: none; } }
+
+.btn.icon.active { color: var(--sage); background: var(--sage-soft); }

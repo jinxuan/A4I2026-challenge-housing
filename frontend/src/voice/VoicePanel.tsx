@@ -150,7 +150,7 @@ export function VoicePanel() {
           <span className="row" role="status" aria-live="polite">
             <span className={`dot ${st.tone === 'neutral' ? '' : st.tone} ${recording ? 'pulse' : ''}`} />
             <span className="small">{st.label}</span>
-            <Badge tone={captionEngine === 'none' ? 'neutral' : 'sage'} title="Engine producing live captions. Change it under Provenance → Live transcription.">
+            <Badge tone={captionEngine === 'none' ? 'neutral' : 'sage'} title="Engine producing live captions. Change it under Settings → Live transcription.">
               {captionEngine === 'gemini-live' ? 'Live · Gemini Live' : captionEngine === 'browser' ? 'Live · browser captions' : 'Transcribe on stop'}
             </Badge>
             <select className="input" style={{ width: 'auto', padding: '4px 8px' }} value={lang} onChange={(e) => setLang(e.target.value)} disabled={active} aria-label="Spoken language for browser captions" title="Used by browser captions. Gemini Live detects the language itself.">

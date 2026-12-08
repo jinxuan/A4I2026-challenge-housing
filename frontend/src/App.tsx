@@ -5,6 +5,7 @@ import Equity from './pages/Equity';
 import Evidence from './pages/Evidence';
 import HistoryMap from './pages/HistoryMap';
 import Intake from './pages/Intake';
+import Provenance from './pages/Provenance';
 import Settings from './pages/Settings';
 import { CaseProvider } from './state/CaseContext';
 
@@ -20,7 +21,9 @@ export default function App() {
             <Route path="/evidence-and-relief" element={<Evidence />} />
             <Route path="/equity-and-tracts" element={<Equity />} />
             <Route path="/history-map" element={<HistoryMap />} />
-            <Route path="/settings-and-provenance" element={<Settings />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/provenance" element={<Provenance />} />
+            <Route path="/settings-and-provenance" element={<Navigate to="/provenance" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Shell>

@@ -80,7 +80,7 @@ The agent in [A4I2026-challenge-housing](https://github.com/jinxuan/A4I2026-chal
 adk api_server
 ```
 
-Then open **Provenance → Agent connection**, choose **ADK agent (api_server)**, leave Base URL as `/adk` (the dev server proxies it to `http://localhost:8000`; set `ADK_PROXY_TARGET` in `.env.local` for another host or a Cloud Run URL), set **App name** to the agent's folder name, press **Test connection**, then **Save**. Or preset it with `VITE_ADK_API_URL`, `VITE_ADK_APP_NAME`, `VITE_ADK_USER_ID`.
+Then open **Settings → Agent connection**, choose **ADK agent (api_server)**, leave Base URL as `/adk` (the dev server proxies it to `http://localhost:8000`; set `ADK_PROXY_TARGET` in `.env.local` for another host or a Cloud Run URL), set **App name** to the agent's folder name, press **Test connection**, then **Save**. Or preset it with `VITE_ADK_API_URL`, `VITE_ADK_APP_NAME`, `VITE_ADK_USER_ID`.
 
 What the app does: one ADK session per case; the intake goes to `POST /run_sse`; the agent's single session-state key `brief` (the Brief JSON contract in the repo's `PLAN.md`) is mapped onto the pages by `src/api/adkBrief.ts`. Follow-up questions go to the same session. Using a full URL instead of the proxy requires `adk api_server --allow_origins=<this app's origin>`.
 
@@ -94,17 +94,21 @@ Live captions use Gemini Live by default, through the ADK server's `/run_live` W
 
 1. Copy `agent-samples/live_transcriber/` next to your main agent folder.
 2. Set `LIVE_TRANSCRIBE_MODEL` to a Live-capable model ID available in your project, then run `adk api_server` from the parent folder.
-3. In **Provenance → Live transcription**, press **Test connection**.
+3. In **Settings → Live transcription**, press **Test connection**.
 
 If the live app is not reachable, each recording falls back to browser captions on its own and says so. Switch the engine, the live app name or the response modality in the same card, or preset them with `VITE_TRANSCRIPTION_ENGINE=browser`, `VITE_ADK_LIVE_APP_NAME`, `VITE_ADK_LIVE_MODALITY`. Microphone audio is streamed to your ADK server for transcription only; this app does not store it.
 
 ## Google Maps
 
-The complaint history map uses Google Maps when a Maps JavaScript API key is set: put `VITE_GOOGLE_MAPS_API_KEY=...` in `.env.local`, or paste the key under **Provenance → Google Maps**. Enable the Maps JavaScript API for the key and restrict it by HTTP referrer (include your shared `https://<ip>:5174` origin if you use `dev:share`). Without a key, or if Google rejects it, the map falls back to OpenStreetMap tiles and says so.
+The complaint history map uses Google Maps when a Maps JavaScript API key is set: put `VITE_GOOGLE_MAPS_API_KEY=...` in `.env.local`, or paste the key under **Settings → Google Maps**. Enable the Maps JavaScript API for the key and restrict it by HTTP referrer (include your shared `https://<ip>:5174` origin if you use `dev:share`). Without a key, or if Google rejects it, the map falls back to OpenStreetMap tiles and says so.
 
 ## Data MCP server
 
 The project's data tools (BigQuery challenge tables and NYC Open Data) are exposed through MCP Toolbox for Databases. See [`../mcp/README.md`](../mcp/README.md).
+
+## Deploying
+
+See [`../deploy/README.md`](../deploy/README.md) for the one-command Cloud Run deployment.
 
 ## Architecture
 

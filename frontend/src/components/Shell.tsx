@@ -13,7 +13,7 @@ const NAV = [
   { to: '/evidence-and-relief', label: 'Evidence & Relief', icon: 'search' },
   { to: '/equity-and-tracts', label: 'Equity & Tracts', icon: 'scale' },
   { to: '/history-map', label: 'History Map', icon: 'map' },
-  { to: '/settings-and-provenance', label: 'Provenance', icon: 'gear' },
+  { to: '/provenance', label: 'Provenance', icon: 'info' },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -72,6 +72,9 @@ export function Shell({ children }: { children: ReactNode }) {
           </button>
           <DataPill />
           <AgentPill />
+          <NavLink to="/settings" className={({ isActive }) => `btn icon ghost${isActive ? ' active' : ''}`} aria-label="Settings" title="Settings">
+            <Icon name="gear" />
+          </NavLink>
           <button className="btn icon ghost" onClick={c.toggleTheme} aria-label={`Switch to ${c.theme === 'light' ? 'dark' : 'light'} theme`}>
             <Icon name={c.theme === 'light' ? 'moon' : 'sun'} />
           </button>
@@ -107,7 +110,7 @@ function AgentPill() {
     agent.source === 'live'
       ? `Connected to ${agent.endpoint}`
       : agent.source === 'mock'
-        ? 'Deterministic mock adapter with fixture data. Connect an ADK agent under Provenance → Agent connection.'
+        ? 'Deterministic mock adapter with fixture data. Connect an ADK agent under Settings → Agent connection.'
         : `Live endpoint failed (${agent.lastError}). Showing mock fixture output.`;
   return (
     <span className="pill" style={{ cursor: 'default' }} title={title} role="status">
@@ -193,7 +196,7 @@ export function ProvenanceDrawer({ onClose }: { onClose: () => void }) {
           )}
         </div>
 
-        <NavLink to="/settings-and-provenance" className="btn" onClick={onClose}>
+        <NavLink to="/provenance" className="btn" onClick={onClose}>
           Full provenance and guardrails
         </NavLink>
       </aside>

@@ -309,6 +309,14 @@ Google Maps on the history map:
 
 Audio clip upload is removed: the recorder has no "Upload audio clip" button. Intake is by live recording, typing, or sample intakes (tenant documents are still uploaded in the documents card).
 
+### Settings page
+
+Settings page (separate from Provenance):
+- Configuration lives on its own route **`/settings`**, opened by a **gear icon button in the top bar** (immediately left of the theme toggle; tinted sage while that page is open). It is not in the left navigation.
+- The Settings page has four glass cards in this order: **Agent connection**, **Live transcription**, **Google Maps**, **New York 311 source** (live NYC Open Data vs fixture rows; its notes sit behind the card's "i"). Choices are saved in the browser.
+- **`/provenance`** (left navigation, info icon) is reference only: Data provenance, Metro scope, Agent architecture, Guardrails, UI route rationale, Bring-your-own-data rules. It has no controls. The old `/settings-and-provenance` URL redirects to `/provenance`.
+- Wherever this prompt says a control is on the Provenance page ("Provenance → Agent connection", "Provenance → Live transcription", "Provenance → Google Maps", the NYC Open Data toggle), it is on the Settings page instead.
+
 ## 14. Route `/settings-and-provenance`: Provenance
 
 Explanations are shown in full here. Stacked glass cards in this order:
@@ -395,6 +403,14 @@ Data MCP server (`mcp/` at the repository root):
 - `npm run dev`: `http://localhost:5173`, localhost only. Runs entirely on the mock with no keys or `.env`.
 - `npm run dev:share`: binds to every network interface on port 5174 over HTTPS with a self-signed certificate, so a group on the same network can open `https://<machine-ip>:5174`. HTTPS is required because browsers only allow microphone access on secure origins. Give this mode its own Vite dependency cache directory so both servers can run side by side.
 - Provide `.env.example` documenting `VITE_AGENT_API_URL` and `VITE_NYC_OPEN_DATA_APP_TOKEN`, and a `README.md` covering quickstart, the voice-to-brief walkthrough, network sharing, the NYC Open Data integration and its limits, the live-agent contract, the architecture, and where each domain rule is enforced.
+
+### Cloud deployment
+
+Deployment (`Dockerfile`, `deploy/` at the repository root):
+- One Cloud Run service serves everything on one origin: `deploy/main.py` builds the ADK FastAPI app with `get_fast_api_app(agents_dir=..., web=False)`, adds GET routes that return the frontend's `index.html` for `/`, `/brief`, `/brief/{case_id}`, `/evidence-and-relief`, `/equity-and-tracts`, `/history-map`, `/settings-and-provenance`, and mounts `/assets` and `/data`. `deploy/start.sh` starts MCP Toolbox on `127.0.0.1:5000` (when `BIGQUERY_PROJECT` is set) and then uvicorn on `$PORT`.
+- Multi-stage `Dockerfile`: a Node stage builds the frontend with `VITE_ADK_API_URL=/` and `VITE_ADK_APP_NAME=bridgeway_agent`; a Python 3.12 stage installs `google-adk[toolbox]`, downloads the Toolbox binary, and copies `agent-samples/`, `mcp/tools.yaml` and the built frontend.
+- `deploy/deploy.sh`: enables the needed APIs and runs `gcloud run deploy --source .` with `--allow-unauthenticated`, one always-on instance (in-memory sessions), a 3600 s timeout (live WebSocket), and env vars for Vertex AI, `BIGQUERY_PROJECT`, `BRIDGEWAY_MODEL` and the required `LIVE_TRANSCRIBE_MODEL`. `deploy/README.md` documents usage, caveats and what was tested.
+- `agent-samples/bridgeway_agent` uses `output_key="brief"` and is instructed to reply to an intake with the Brief JSON object, so the frontend can render it. Demo only: rule-based screening and fund status are not implemented.
 
 ## 17. Quality bar
 

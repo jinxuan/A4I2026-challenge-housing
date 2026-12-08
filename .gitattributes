@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Shell scripts and the Dockerfile must keep LF endings
+*.sh text eol=lf
+Dockerfile text eol=lf

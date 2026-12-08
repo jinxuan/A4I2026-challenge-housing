@@ -187,7 +187,7 @@ export default function HistoryMap() {
             <Badge tone="sage">NYC Open Data · historical</Badge>
             {provider && <Badge tone={provider === 'google' ? 'sage' : 'neutral'}>{provider === 'google' ? 'Google Maps' : 'OpenStreetMap'}</Badge>}
             <Info label="Source and freshness" align="right">
-              {data.dataset.name} (<span className="mono">{data.dataset.id}</span>), filtered to <span className="mono">{data.dataset.filter}</span>. The dataset starts in {data.years[0]}. Snapshot retrieved {new Date(data.retrievedAt).toLocaleString()}; {data.partialYear} is a partial year. Rebuild it with <span className="mono">npm run data:nyc-history</span>. The base map is Google Maps when an API key is set under Provenance → Google Maps, and OpenStreetMap otherwise (tiles © OpenStreetMap contributors).
+              {data.dataset.name} (<span className="mono">{data.dataset.id}</span>), filtered to <span className="mono">{data.dataset.filter}</span>. The dataset starts in {data.years[0]}. Snapshot retrieved {new Date(data.retrievedAt).toLocaleString()}; {data.partialYear} is a partial year. Rebuild it with <span className="mono">npm run data:nyc-history</span>. The base map is Google Maps when an API key is set under Settings → Google Maps, and OpenStreetMap otherwise (tiles © OpenStreetMap contributors).
             </Info>
           </span>
         )}

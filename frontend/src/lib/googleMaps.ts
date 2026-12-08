@@ -1,7 +1,7 @@
 /**
  * Google Maps JavaScript API: key storage and a one-time script loader.
  *
- * The key comes from VITE_GOOGLE_MAPS_API_KEY or from the Provenance page (kept in
+ * The key comes from VITE_GOOGLE_MAPS_API_KEY or from the Settings page (kept in
  * this browser's localStorage). A Maps JavaScript key is visible to the browser by
  * design: restrict it by HTTP referrer in the Google Cloud console.
  * Without a key, or if Google rejects it, the map falls back to OpenStreetMap tiles.
