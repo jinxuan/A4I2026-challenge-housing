@@ -1,0 +1,33 @@
+{
+  "name": "ny-bridgeway-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:share": "vite --mode share",
+    "data:nyc-history": "node scripts/build-nyc-history.mjs",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@types/leaflet": "^1.9.23",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "jspdf": "^4.2.1",
+    "leaflet": "^1.9.4",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@types/google.maps": "^3.67.1",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.3"
+  }
+}

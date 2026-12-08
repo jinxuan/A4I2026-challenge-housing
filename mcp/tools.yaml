@@ -1,0 +1,184 @@
+# NY Bridgeway data MCP server
+# -----------------------------------------------------------------------------
+# Configuration for MCP Toolbox for Databases (Google-managed MCP server):
+#   https://mcp-toolbox.dev  ·  https://github.com/googleapis/genai-toolbox
+#
+# Run:   ./toolbox --config mcp/tools.yaml        (serves http://127.0.0.1:5000/mcp)
+# Needs: BIGQUERY_PROJECT set, and Application Default Credentials with BigQuery
+#        access to the a4i_housing dataset.
+#
+# Design rules encoded here:
+#  - Vector search is a candidate generator. search_block_evidence returns ALL
+#    top-20 candidates with their eligibility flag and exclusion reason; it never
+#    hides the excluded rows, and it never filters on the request_id prefix.
+#  - GEOIDs are 11-character STRING parameters, never numbers.
+#  - Tract figures come from the tract_context view, which pre-aggregates the four
+#    modeled quarters per tract (no 4x join inflation) and carries no demographic
+#    columns. No tool in this file reads the demographic columns reserved for the
+#    post-output equity review.
+#  - The BigQuery source is read-only.
+#  - NYC Open Data tools return street- or ZIP-level rows only. They never select
+#    the house-number address field.
+
+kind: source
+name: a4i-bigquery
+type: bigquery
+project: ${BIGQUERY_PROJECT}
+location: US
+writeMode: blocked
+allowedDatasets:
+  - a4i_housing
+maxQueryResultRows: 200
+---
+kind: source
+name: nyc-open-data
+type: http
+baseUrl: https://data.cityofnewyork.us
+timeout: 120s
+---
+kind: tool
+name: search_block_evidence
+type: bigquery-sql
+source: a4i-bigquery
+description: >
+  Semantic search (AI.EMBED + VECTOR_SEARCH, cosine) over 311 housing complaint
+  narratives. Returns the top 20 candidates, each with `eligible`,
+  `exclusion_reason` and `similarity`, plus `same_block` and `same_tract` flags
+  for the block and tract you pass. Rewrite the tenant's words into inspector
+  register before calling (for example "PROVIDE HOT WATER", "ABATE MOLD"). Cite
+  only rows where eligible is true; list every other row as excluded with its
+  exclusion_reason. Records are block-level, not unit-level. Pass an empty
+  string for block_address or census_tract_geoid when it is not known.
+parameters:
+  - name: query
+    type: string
+    description: Search text in housing-inspector register describing the reported conditions.
+  - name: block_address
+    type: string
+    description: Reported 100-block exactly as stored, for example "2700 Block Decatur Ave". Empty string if unknown.
+  - name: census_tract_geoid
+    type: string
+    description: 11-character census tract GEOID as a string, for example "36005040502". Empty string if unknown.
+statement: |
+  SELECT
+    s.*,
+    (@block_address != '' AND LOWER(s.block_address) = LOWER(@block_address)) AS same_block,
+    (@census_tract_geoid != '' AND s.census_tract_geoid = @census_tract_geoid) AS same_tract
+  FROM a4i_housing.search_complaints(@query) AS s
+  ORDER BY s.similarity DESC
+---
+kind: tool
+name: get_tract_context
+type: bigquery-sql
+source: a4i-bigquery
+description: >
+  One row of neighborhood context for a census tract: severe rent burden, its
+  percentile in the metro, modeled annual eviction filings (already summed
+  across the four quarters), open residential 311 count and the silent-distress
+  flag. Eviction filing counts are modeled baselines, not a court docket.
+  A silent-distress tract is a reason to look harder, not proof of anything.
+parameters:
+  - name: census_tract_geoid
+    type: string
+    description: 11-character census tract GEOID as a string (keep leading zeros).
+statement: |
+  SELECT *
+  FROM a4i_housing.tract_context
+  WHERE census_tract_geoid = @census_tract_geoid
+---
+kind: tool
+name: list_blocks
+type: bigquery-sql
+source: a4i-bigquery
+description: >
+  Lists the 100-blocks that have at least one open residential 311 housing
+  complaint, with their census tract GEOID and open-complaint count. Use it to
+  resolve the block a tenant names to the exact stored block_address.
+statement: |
+  SELECT
+    block_address,
+    census_tract_geoid,
+    COUNT(*) AS open_residential_complaints
+  FROM a4i_housing.municipal_311_housing_complaints
+  WHERE property_type = 'Residential' AND closed_date IS NULL
+  GROUP BY block_address, census_tract_geoid
+  ORDER BY block_address
+---
+kind: tool
+name: list_statutes
+type: bigquery-sql
+source: a4i-bigquery
+description: >
+  Returns every housing statute row loaded for this metro (habitability,
+  rent escrow / remedies, anti-retaliation) with its statute_section_id,
+  code_citation and raw_statute_text. Summarize only from raw_statute_text and
+  cite the exact code_citation.
+statement: |
+  SELECT *
+  FROM a4i_housing.municipal_housing_ordinance_statutes
+  ORDER BY 1
+---
+kind: tool
+name: list_relief_bulletins
+type: bigquery-sql
+source: a4i-bigquery
+description: >
+  Returns every emergency rental relief bulletin loaded for this metro with its
+  bulletin_id, program_name, administering_agency, the flags
+  requires_open_habitability_case and residential_tenants_only, intake_url and
+  raw_bulletin_text. When the flags and raw_bulletin_text disagree, the text is
+  right. Eligibility status must be decided by rule-based code, not by the model.
+statement: |
+  SELECT *
+  FROM a4i_housing.rental_relief_program_bulletins
+  ORDER BY 1
+---
+kind: tool
+name: nyc_311_zip_history
+type: http
+source: nyc-open-data
+method: GET
+path: /resource/erm2-nwe9.json?agency=HPD&$select=date_extract_y(created_date)%20AS%20year,complaint_type,count(*)%20AS%20complaints&$group=year,complaint_type&$order=year,complaint_type&$limit=1000
+description: >
+  NYC Open Data, 311 Service Requests (dataset erm2-nwe9, municipal open data):
+  yearly counts of HPD housing complaints by complaint type for one New York ZIP
+  code, 2020 to present. Aggregates only; no addresses. Counts measure reporting
+  volume, not conditions: a low count can mean under-reporting.
+queryParams:
+  - name: incident_zip
+    type: string
+    description: 5-digit New York ZIP code, for example "10458".
+---
+kind: tool
+name: nyc_311_recent_by_street
+type: http
+source: nyc-open-data
+method: GET
+path: /resource/erm2-nwe9.json?agency=HPD&$select=unique_key,created_date,closed_date,status,complaint_type,descriptor,street_name,incident_zip,borough,resolution_description&$order=created_date%20DESC&$limit=100
+description: >
+  NYC Open Data, 311 Service Requests (dataset erm2-nwe9): the 100 most recent
+  HPD housing complaints on one street within one ZIP code, with status and
+  resolution. Street-level only: house numbers are not returned, so these rows
+  show conditions reported on the street, not in any one building or unit.
+queryParams:
+  - name: street_name
+    type: string
+    description: Street name in upper case as NYC stores it, for example "GRAND CONCOURSE" or "DECATUR AVENUE".
+  - name: incident_zip
+    type: string
+    description: 5-digit New York ZIP code.
+---
+kind: toolset
+name: bridgeway
+tools:
+  - search_block_evidence
+  - get_tract_context
+  - list_blocks
+  - list_statutes
+  - list_relief_bulletins
+---
+kind: toolset
+name: nyc-open-data
+tools:
+  - nyc_311_zip_history
+  - nyc_311_recent_by_street
