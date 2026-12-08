@@ -2,7 +2,7 @@
 
 Track **⚖️ Today at intake** · Metro **New York** · User: the legal-aid **paralegal**, never the tenant.
 
-How to read this: each section has a time slot, what is **on screen**, and the **voice-over (VO)**. The VO is about 410 words: 2:57 at 140 words a minute, so speak a little brisk (about 150, which gives 2:45) to leave room for on-screen pauses. Every equity number is tagged *to verify against `sql/05_equity_summary.sql`* until the data lane confirms it; swap the tag for *verified against* once it is checked. Record on the deployed URL, not localhost. Run `story/check.sh` after every edit. (Section headers use a plain hyphen; `check.sh` reads them.)
+How to read this: each section has a time slot, what is **on screen**, and the **voice-over (VO)**. The VO is about 410 words: 2:57 at 140 words a minute, so speak a little brisk (about 150, which gives 2:45) to leave room for on-screen pauses. Every equity number comes from `scratch_data.equity_summary` and is tagged *verified against `sql/05_equity_summary.sql`* (data lane, lane/data dcf3871). The 5.2% Asian share is the 311-gated top 20, not all other tracts: say it that way. Record on the deployed URL, not localhost. Run `story/check.sh` after every edit. (Section headers use a plain hyphen; `check.sh` reads them.)
 
 ---
 
@@ -48,11 +48,11 @@ Evidence strength comes from a rule in Python, shown next to the score: strong. 
 
 **VO:** "Then we asked who a 311-first rule would miss.
 
-45 silent-distress tracts: about 100k renter units, 23% of the metro, at 34.9% severe rent burden, with 0 open residential 311s. *(to verify against `sql/05_equity_summary.sql`)*
+45 silent-distress tracts: about 100k renter units, 23% of the metro, at 34.9% severe rent burden, with 0 open residential 311s. *(verified against `sql/05_equity_summary.sql`; source `scratch_data.equity_summary`)*
 
-The top 20 tracts by open 311s: 28.3% severe burden. The top 20 by need: 41.5%. They share only 3 of 20. *(to verify against `sql/05_equity_summary.sql`)*
+The top 20 tracts by open 311s: 28.3% severe burden. The top 20 by need: 41.5%. They share only 3 of 20. *(verified against `sql/05_equity_summary.sql`; source `scratch_data.equity_summary`)*
 
-Silent tracts have a higher Asian share, 15.8% vs 5.2%, consistent with under-reporting where language access is thin. Consistent with, not proof of. *(to verify against `sql/05_equity_summary.sql`)*"
+Silent tracts have a 15.8% Asian share, against 5.2% in the 311-first top 20, consistent with under-reporting where language access is thin. Consistent with, not proof of. *(verified against `sql/05_equity_summary.sql`; source `scratch_data.equity_summary`)*"
 
 ## 2:30-2:52 · What it cannot prove
 
@@ -69,7 +69,7 @@ Silent tracts have a higher Asian share, 15.8% vs 5.2%, consistent with under-re
 ---
 
 ## Before recording: checklist
-- [ ] Every equity number re-tagged *verified against `sql/05_equity_summary.sql`*, or changed to what the SQL returns.
+- [x] Equity numbers verified against `scratch_data.equity_summary` (data lane, dcf3871).
 - [ ] The decoy ID in the 0:32 section matches what the live run shows.
 - [ ] Scenario A brief on the deployed URL shows `NYC-19350315`, strength `strong`, `STAT-NY-02`, `STAT-NY-03`, `BUL-NY-02` and `BUL-NY-04` eligible.
 - [ ] Scenario B brief shows empty evidence, strength `none`, a drafted 311, and only `BUL-NY-01` / `BUL-NY-03` eligible.

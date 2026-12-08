@@ -2,7 +2,7 @@
 
 Track **⚖️ Today at intake** · Metro **New York** · User: the legal-aid **paralegal**.
 
-Outline only. The pptx / Slides deck gets built after this outline is approved. Judges grade from the deck and the video with no Q&A, so every judging question has a slide (marked **→ Impact / Technical / Rigor / Craft / Bonus**). Equity numbers carry *to verify against `sql/05_equity_summary.sql`* until the data lane confirms them. Run `story/check.sh` after every edit.
+Outline only. The pptx / Slides deck gets built after this outline is approved. Judges grade from the deck and the video with no Q&A, so every judging question has a slide (marked **→ Impact / Technical / Rigor / Craft / Bonus**). Equity numbers come from `scratch_data.equity_summary` and are *verified against `sql/05_equity_summary.sql`* (data lane, dcf3871). Run `story/check.sh` after every edit.
 
 ---
 
@@ -65,11 +65,12 @@ Outline only. The pptx / Slides deck gets built after this outline is approved. 
 - Footnote: each row is an acceptance check in `PLAN.md`; the command is in the repo.
 
 ### 10. Equity Audit: who would a 311-first rule miss? → Rigor, Impact
-- 45 silent-distress tracts: ~100k renter units (23% of the metro), 34.9% severe rent burden, 0 open residential 311s. *(to verify against `sql/05_equity_summary.sql`)*
-- Top 20 tracts by open 311s: 28.3% severe burden. Top 20 by need: 41.5%. Overlap: 3 of 20. *(to verify against `sql/05_equity_summary.sql`)*
-- Silent tracts have a higher Asian share: 15.8% vs 5.2%. *(to verify against `sql/05_equity_summary.sql`)*
+- 45 silent-distress tracts: ~100k renter units (23% of the metro), 34.9% severe rent burden, 0 open residential 311s. *(verified against `sql/05_equity_summary.sql`; source `scratch_data.equity_summary`)*
+- Top 20 tracts by open 311s: 28.3% severe burden. Top 20 by need: 41.5%. Overlap: 3 of 20. *(verified against `sql/05_equity_summary.sql`; source `scratch_data.equity_summary`)*
+- Asian share: 15.8% in the silent tracts vs 5.2% in the 311-gated top 20. *(verified against `sql/05_equity_summary.sql`; source `scratch_data.equity_summary`)*
 - Reading: consistent with under-reporting where language access is thin. Not proof of a cause.
 - What we did about it: no evidence never means no help. The brief drafts the 311 and routes to the funds that need no open case. Each brief's equity note comes from this precomputed summary, never from `audit_*` at runtime.
+- Source line on the slide: `scratch_data.equity_summary` (ACS shares weighted by renter units; filings modeled).
 - Visual: four-row table (metro baseline / 311-gated top 20 / need-ranked top 20 / silent distress) and the tract map with silent tracts outlined, if the map ships.
 
 ### 11. What this cannot prove → Rigor
