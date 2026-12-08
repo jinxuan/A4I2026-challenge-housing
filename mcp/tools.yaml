@@ -1,0 +1,101 @@
+# MCP Toolbox for Databases config for Monday Navigator (deployed as before-monday-toolbox).
+# Read-only, parameterized BigQuery tools. No tool reads the equity-audit columns.
+sources:
+  a4i-bq:
+    kind: bigquery
+    project: qwiklabs-gcp-00-a2d013133036
+    location: US
+
+tools:
+  search_block_evidence:
+    kind: bigquery-sql
+    source: a4i-bq
+    description: >-
+      Semantic search (AI.EMBED gemini-embedding-2 + VECTOR_SEARCH) over 311/HPD complaint narratives.
+      Pass the inspector-register query from extract_intake. Returns the metro-wide top 20 (scope=metro)
+      plus the top 20 inside the tenant's census tract (scope=tract), each with eligible and exclusion_reason.
+      cosine_distance is the search_complaints distance scale (lower is closer). Pass '' for unknown values.
+    parameters:
+      - name: query
+        type: string
+        description: Inspector-register search string (from extract_intake.search_query).
+      - name: census_tract_geoid
+        type: string
+        description: 11-digit census tract GEOID as a string, or '' if unknown.
+      - name: block_address
+        type: string
+        description: Block like '2700 Block Decatur Avenue', used to find the tract when the GEOID is unknown; '' if unknown.
+    statement: |
+      WITH q AS (
+        SELECT AI.EMBED(@query, connection_id => 'us.a4i-vertex', endpoint => 'gemini-embedding-2').result AS query_vec
+      ),
+      metro AS (
+        SELECT 'metro' AS scope, base.request_id, base.block_address, base.census_tract_geoid, base.property_type,
+               base.raw_complaint_type, base.inspection_status, base.closed_date,
+               ROUND(distance, 4) AS cosine_distance, ROUND(1 - distance, 4) AS similarity,
+               base.eligible, base.exclusion_reason, base.complaint_narrative
+        FROM VECTOR_SEARCH(TABLE a4i_housing.complaints_scored, 'embedding', (SELECT query_vec FROM q),
+                           query_column_to_search => 'query_vec', top_k => 20,
+                           options => '{"use_brute_force": true}')
+      ),
+      tract AS (
+        SELECT 'tract' AS scope, base.request_id, base.block_address, base.census_tract_geoid, base.property_type,
+               base.raw_complaint_type, base.inspection_status, base.closed_date,
+               ROUND(distance, 4) AS cosine_distance, ROUND(1 - distance, 4) AS similarity,
+               base.eligible, base.exclusion_reason, base.complaint_narrative
+        FROM VECTOR_SEARCH((SELECT * FROM a4i_housing.complaints_scored WHERE census_tract_geoid = COALESCE(NULLIF(@census_tract_geoid, ''),
+                               (SELECT ANY_VALUE(census_tract_geoid) FROM a4i_housing.complaints_scored
+                                WHERE @block_address != '' AND STARTS_WITH(LOWER(block_address), LOWER(@block_address))))),
+                           'embedding', (SELECT query_vec FROM q),
+                           query_column_to_search => 'query_vec', top_k => 20,
+                           options => '{"use_brute_force": true}')
+      )
+      SELECT * FROM metro UNION ALL SELECT * FROM tract
+      ORDER BY scope, cosine_distance
+
+  get_tract_context:
+    kind: bigquery-sql
+    source: a4i-bq
+    description: >-
+      One row of tract context for an 11-digit census tract GEOID: severe rent burden and its metro percentile,
+      MODELED annual eviction filings, open residential 311 count, silent_distress_flag and provenance.
+    parameters:
+      - name: census_tract_geoid
+        type: string
+        description: 11-digit census tract GEOID as a string.
+    statement: |
+      SELECT census_tract_geoid, county_name, severe_rent_burden_rate, rent_burden_pctile_in_metro,
+             annual_filings_modeled, open_residential_311_count, silent_distress_flag, provenance_note
+      FROM a4i_housing.tract_context
+      WHERE census_tract_geoid = @census_tract_geoid
+
+  list_blocks:
+    kind: bigquery-sql
+    source: a4i-bq
+    description: >-
+      Every real block in the 311 data with its census tract GEOID and count of eligible (open residential)
+      records. Use it to resolve a block the paralegal names to its tract. Planted DECOY rows are left out.
+    statement: |
+      SELECT block_address, census_tract_geoid, COUNTIF(eligible) AS eligible_open_residential
+      FROM a4i_housing.complaints_scored
+      WHERE NOT STARTS_WITH(request_id, 'DECOY-')
+      GROUP BY block_address, census_tract_geoid
+      ORDER BY block_address
+
+  get_equity_summary:
+    kind: bigquery-sql
+    source: a4i-bq
+    description: >-
+      Precomputed Equity Audit summary (four cohorts). Only counts, severe burden and list overlap; for the
+      brief's one-line equity note.
+    statement: |
+      SELECT cohort, tract_count, severe_rent_burden_rate, overlap_with_need_top20
+      FROM scratch_data.equity_summary
+      ORDER BY cohort_order
+
+toolsets:
+  monday_navigator:
+    - search_block_evidence
+    - get_tract_context
+    - list_blocks
+    - get_equity_summary
