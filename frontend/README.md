@@ -22,3 +22,13 @@ Checks
 - Acceptance check #7 (PLAN.md) must find no match of the equity-audit column prefix in `frontend/`.
 
 Nothing is persisted in the browser. Uploads are read into memory, sent once, and dropped; file names are never sent.
+
+## Deploy the V2 desk to Cloud Run
+
+A static nginx image; Cloud Build builds it remotely, so no local Docker is needed. `/` redirects to `/v2/`. Serving over https lets the voice mode use the microphone.
+
+```bash
+gcloud run deploy before-monday-v2-ui --source frontend --region us-central1 --allow-unauthenticated --port 8080
+```
+
+Live: https://before-monday-v2-ui-678632483372.us-central1.run.app
