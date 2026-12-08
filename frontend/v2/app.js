@@ -23,6 +23,29 @@ const money = (n) => (n == null ? "—" : "$" + Number(n).toLocaleString("en-US"
 const NF = "Not found in the data";
 const pretty = (v) => String(v ?? "").replace(/_/g, " ");
 
+// Minimal, escape-first markdown renderer for memo_markdown: headings, lists, bold, italic, code.
+const mdInline = (t) => esc(t)
+  .replace(/`([^`]+)`/g, "<code>$1</code>")
+  .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+  .replace(/(^|[\s(])_([^_\n]+?)_(?=[\s.,;:)]|$)/g, "$1<em>$2</em>");
+function md(src) {
+  const out = []; let list = null, para = [];
+  const flushP = () => { if (para.length) out.push(`<p>${para.map(mdInline).join("<br>")}</p>`); para = []; };
+  const flushL = () => { if (list) out.push(`<${list.tag}>${list.items.map((i) => `<li>${mdInline(i)}</li>`).join("")}</${list.tag}>`); list = null; };
+  for (const line of String(src ?? "").split("\n")) {
+    let m;
+    if (!line.trim()) { flushP(); flushL(); }
+    else if ((m = line.match(/^(#{1,4})\s+(.*)$/))) { flushP(); flushL(); const n = Math.min(m[1].length + 2, 6); out.push(`<h${n}>${mdInline(m[2])}</h${n}>`); }
+    else if ((m = line.match(/^\s*([-*]|\d+\.)\s+(.*)$/))) {
+      flushP(); const tag = /\d/.test(m[1]) ? "ol" : "ul";
+      if (!list || list.tag !== tag) { flushL(); list = { tag, items: [] }; }
+      list.items.push(m[2]);
+    } else { flushL(); para.push(line); }
+  }
+  flushP(); flushL();
+  return out.join("");
+}
+
 /* ---------------- staff and cases ---------------- */
 const STAFF = [
   { id: "mk", name: "Maya K.", color: "#b4532a" },
@@ -420,7 +443,7 @@ function openBrief(c) {
       <details><summary>Funds <span class="c">${el.length} of ${f.length} pass the rules</span></summary><div>${R.funds(b)}</div></details>
       <details><summary>Neighborhood <span class="c">${b.tract?.rent_burden_pctile_in_metro != null ? Math.round(b.tract.rent_burden_pctile_in_metro * 100) + "th percentile rent burden" : ""}</span></summary><div>${R.tract(b)}</div></details>
       ${arr(b.attorney_options).length ? `<details><summary>Options for the attorney <span class="c">${arr(b.attorney_options).length}</span></summary><div><ul>${arr(b.attorney_options).map((o) => `<li>${esc(o)}</li>`).join("")}</ul></div></details>` : ""}
-      <details><summary>Full memo <span class="c">memo_markdown</span></summary><div><pre style="white-space:pre-wrap;font:13px/1.6 ui-monospace,Menlo,monospace">${esc(b.memo_markdown)}</pre></div></details>
+      <details><summary>Full memo <span class="c">memo_markdown</span></summary><div class="memo">${md(b.memo_markdown)}</div></details>
       <div class="bfoot">${notes.map((n, i) => `<b>${i + 1}</b> ${esc(n)}`).join(" · ")}</div>
     </div>`;
   $("#bback").onclick = () => openCase(c.id);
