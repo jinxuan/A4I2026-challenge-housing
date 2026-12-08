@@ -29,7 +29,7 @@ from google.adk.tools.tool_context import ToolContext  # noqa: E402
 
 import assemble as asm  # noqa: E402
 from reference import BLOCK_TRACTS  # noqa: E402
-from intake import normalize_intake, redact  # noqa: E402
+from intake import normalize_block, normalize_intake, redact  # noqa: E402
 from intake import rewrite_for_search as _rewrite  # noqa: E402
 
 log = logging.getLogger("monday_navigator")
@@ -64,6 +64,33 @@ def extract_intake(summary: str, block_address: str = "", census_tract_geoid: st
       residential: False for a commercial tenancy (shop, office, warehouse); otherwise True.
       search_without_block: True only if the paralegal explicitly said to search without a block or tract.
     """
+    st = tool_context.state
+    # Same case, later turn: carry over the earlier brief's facts so a follow-up can only add to them.
+    # Hazards are unioned, so the earlier search queries are re-run and evidence strength cannot drop.
+    prior = (st.get("brief") or {}).get("intake") or {}
+    same_place = prior and (not (block_address or census_tract_geoid)
+                            or normalize_block(block_address) == prior.get("block_address")
+                            or (census_tract_geoid or "") == (prior.get("census_tract_geoid") or ""))
+    if same_place:
+        block_address = block_address or prior.get("block_address") or ""
+        census_tract_geoid = census_tract_geoid or prior.get("census_tract_geoid") or ""
+        borough = borough or prior.get("borough") or ""
+        hearing_at = hearing_at or prior.get("hearing_at") or ""
+        pn, ph = prior.get("notice") or {}, prior.get("household") or {}
+        notice_type = notice_type or pn.get("type") or ""
+        notice_served_on = notice_served_on or pn.get("served_on") or ""
+        if notice_days_given is None or notice_days_given < 0:
+            notice_days_given = pn.get("days_given") if pn.get("days_given") is not None else -1
+        if rent_owed_usd is None or rent_owed_usd < 0:
+            rent_owed_usd = pn.get("rent_owed_usd") if pn.get("rent_owed_usd") is not None else -1
+        if children is None or children < 0:
+            children = ph.get("children") if ph.get("children") is not None else -1
+        if income_band == "unknown":
+            income_band = ph.get("income_band") or "unknown"
+        if ph.get("residential") is False:
+            residential = False
+        hazards = list(dict.fromkeys((hazards or []) + list(prior.get("hazards") or [])))
+        summary = summary or prior.get("summary") or ""
     if not (block_address or census_tract_geoid) and not search_without_block:
         # Agent rule 14, enforced in code: ask one short question before any lookup.
         return {"ask": "Which block is the building on? (Or say to search without a block.)"}
@@ -83,7 +110,6 @@ def extract_intake(summary: str, block_address: str = "", census_tract_geoid: st
     _, redaction_log = redact(f"{summary} {block_address}")
     ix = normalize_intake(raw)
     rw = _rewrite(hazards or []) if hazards else {"query": "", "hazard_tags": []}
-    st = tool_context.state
     # Per-turn scratch lives in temp: keys (never persisted). Each tool call writes its own key so parallel
     # Toolbox calls cannot overwrite each other; _collect() merges them.
     st["temp:intake"] = ix
@@ -204,6 +230,63 @@ def _equity_from_rows(rows) -> dict | None:
                 "top20_overlap": int(by["gated_311_top20"]["overlap_with_need_top20"])}
     except (KeyError, TypeError, ValueError):
         return None
+
+
+BRIEF_SECTIONS = ("intake", "screening", "evidence", "excluded", "evidence_strength", "statutes", "funds",
+                  "next_steps", "attorney_options", "tract", "equity_note", "fallback", "evidence_boundary",
+                  "memo_markdown")
+
+
+def get_brief(sections: list[str], tool_context: ToolContext) -> dict:
+    """Read sections of the Tenant Stabilization Brief already saved in this session. Use it to answer
+    follow-up questions about the same case (evidence, statutes, funds, tract, memo) without re-searching.
+
+    Args:
+      sections: Any of intake, screening, evidence, excluded, evidence_strength, statutes, funds, next_steps,
+        attorney_options, tract, equity_note, fallback, evidence_boundary, memo_markdown.
+    """
+    b = tool_context.state.get("brief")
+    if not b:
+        return {"error": "No brief in this session yet. Run the intake first."}
+    out = {k: b.get(k) for k in sections if k in BRIEF_SECTIONS}
+    out["evidence_boundary"] = b.get("evidence_boundary")
+    return out
+
+
+def explain_exclusion(description: str, tool_context: ToolContext) -> dict:
+    """Explain why a record the paralegal describes (e.g. "that boiler shutdown complaint") was excluded
+    from the evidence. Matches the description semantically against this case's excluded records and returns
+    each match's exclusion_reason from the data.
+
+    Args:
+      description: The paralegal's words for the record.
+    """
+    st = tool_context.state
+    b = st.get("brief")
+    if not b:
+        return {"error": "No brief in this session yet. Run the intake first."}
+    excluded = {x["request_id"]: x for x in b.get("excluded") or []}
+    rows, _, _, _ = _collect(st)
+    if not _attempted(st, "search_block_evidence"):
+        ix = b.get("intake") or {}
+        return {"status": "lookups_missing", "next_calls": [{"tool": "search_block_evidence", "args": {
+            "query": description, "census_tract_geoid": ix.get("census_tract_geoid") or "",
+            "block_address": ix.get("block_address") or ""}}],
+                "note": "Make this call, then call explain_exclusion again with the same description."}
+    seen, matches = set(), []
+    for r in sorted(asm._norm_rows(rows), key=lambda r: r["cosine_distance"] or 9):
+        rid = r["request_id"]
+        if rid in excluded and rid not in seen:
+            seen.add(rid)
+            matches.append({"request_id": rid, "exclusion_reason": excluded[rid]["exclusion_reason"],
+                            "raw_complaint_type": r.get("raw_complaint_type"),
+                            "property_type": r.get("property_type"), "inspection_status": r.get("inspection_status"),
+                            "closed_date": r.get("closed_date"),
+                            "narrative_excerpt": (r.get("complaint_narrative") or "")[:160],
+                            "distance_to_description": r["cosine_distance"]})
+    if not matches:
+        return {"matches": [], "note": "No record in this brief's excluded list matches that description."}
+    return {"matches": matches[:3], "note": "Closest first. Cite request_id and exclusion_reason exactly."}
 
 
 def assemble_brief(tool_context: ToolContext) -> dict:
@@ -339,7 +422,7 @@ root_agent = Agent(
     model=MODEL,
     description="Turns a paralegal's tenant intake into an attorney-ready Tenant Stabilization Brief.",
     instruction=_instruction,
-    tools=[extract_intake, rewrite_for_search, *data_tools, assemble_brief],
+    tools=[extract_intake, rewrite_for_search, *data_tools, assemble_brief, get_brief, explain_exclusion],
     before_tool_callback=_before_tool,
     after_tool_callback=_after_tool,
 )
