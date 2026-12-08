@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V2 · D · Intake desk</title>
+<link rel="stylesheet" href="b-style.css">
+<style>
+  html, body { height:100%; }
+  body { display:grid; grid-template-rows:56px 1fr; overflow:hidden; }
+  /* app header */
+  .hdr { display:flex; align-items:center; gap:18px; padding:0 22px; border-bottom:1px solid var(--line); background:#fffdf9; }
+  .hdr .brand { cursor:pointer; }
+  .crumb { font-size:13.5px; color:var(--ink2); display:flex; gap:8px; align-items:center; }
+  .crumb a { color:var(--ink2); text-decoration:none; cursor:pointer; } .crumb a:hover { color:var(--acc); }
+  .crumb b { color:var(--ink); font-weight:600; }
+  .me { margin-left:auto; position:relative; }
+  .me select { appearance:none; font:inherit; font-size:13px; border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 30px 5px 38px; cursor:pointer; }
+  .me .av, .avs { position:absolute; left:5px; top:4px; }
+  .av, .avs { width:24px; height:24px; border-radius:50%; display:inline-grid; place-items:center; font-size:10.5px; font-weight:700; color:#fff; }
+  .avs { position:static; }
+  .me::after { content:"▾"; position:absolute; right:12px; top:6px; font-size:11px; color:var(--ink2); pointer-events:none; }
+  .view { min-height:0; overflow:hidden; }
+  .view[hidden] { display:none !important; }
+  /* dashboard */
+  #home { overflow:auto; }
+  .dash { max-width:1120px; margin:0 auto; padding:28px 24px 60px; }
+  .greet { display:flex; align-items:flex-end; gap:16px; margin-bottom:20px; }
+  .greet h1 { margin:0; font-size:30px; letter-spacing:-.02em; font-weight:600; }
+  .greet .sub { color:var(--ink2); }
+  .greet .new { margin-left:auto; }
+  .btnp { font:inherit; font-weight:600; font-size:14px; padding:9px 18px; border-radius:999px; border:0; background:var(--acc); color:#fff; cursor:pointer; }
+  .btno { font:inherit; font-size:13px; padding:6px 14px; border-radius:999px; border:1px solid var(--line); background:#fff; cursor:pointer; color:var(--ink); }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:22px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 16px; cursor:pointer; transition:border-color .15s; }
+  .kpi:hover, .kpi.on { border-color:var(--acc); }
+  .kpi .k { font-size:12.5px; color:var(--ink2); } .kpi .v { font-size:30px; font-weight:600; line-height:1.2; } .kpi .s { font-size:12px; color:var(--ink2); }
+  .kpi.red .v { color:var(--red); } .kpi.amb .v { color:var(--amb); } .kpi.grn .v { color:var(--grn); }
+  .bar { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .seg { display:inline-flex; background:#f1ebe1; border-radius:999px; padding:3px; }
+  .seg button { font:inherit; font-size:13px; border:0; background:none; padding:5px 14px; border-radius:999px; cursor:pointer; color:var(--ink2); }
+  .seg button.on { background:#fff; color:var(--ink); font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .bar .search { margin-left:auto; font:inherit; font-size:13px; padding:6px 12px; border:1px solid var(--line); border-radius:999px; width:240px; background:#fff; }
+  table.cases { width:100%; border-collapse:separate; border-spacing:0; background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .cases th { text-align:left; font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--ink2); padding:10px 14px; border-bottom:1px solid var(--line); background:#fcfaf6; }
+  .cases td { padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:middle; font-size:14px; }
+  .cases tr:last-child td { border-bottom:0; }
+  .cases tbody tr { cursor:pointer; transition:background .12s; } .cases tbody tr:hover { background:#fbf6ef; }
+  .ct { font-weight:600; } .cs { font-size:12.5px; color:var(--ink2); }
+  .hclock { font-variant-numeric:tabular-nums; font-weight:600; } .hclock.urgent { color:var(--red); } .hclock small { display:block; font-weight:400; color:var(--ink2); font-size:12px; }
+  .st-chip { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+  .st-chip::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+  .st-chip.need { background:var(--redsoft); color:var(--red); } .st-chip.soft { background:var(--ambsoft); color:var(--amb); }
+  .st-chip.ready { background:var(--grnsoft); color:var(--grn); } .st-chip.sent { background:#eceff5; color:#3b4a66; } .st-chip.new { background:#f1ece3; color:var(--ink2); }
+  .mini-ev { font-size:13px; } .mini-ev b { color:var(--grn); }
+  .empty-row td { text-align:center; color:var(--ink2); padding:30px; }
+  /* case view */
+  #case { display:grid; grid-template-columns:290px 1fr; }
+  .side { border-right:1px solid var(--line); background:#f6f2ea; overflow:auto; padding:12px 10px; }
+  .side .sh { display:flex; align-items:center; gap:8px; margin:4px 6px 10px; }
+  .side .sh .back { font:inherit; font-size:13px; border:0; background:none; color:var(--acc); cursor:pointer; padding:0; }
+  .side .sh .btno { margin-left:auto; padding:4px 10px; font-size:12px; }
+  .sc { padding:10px 11px; border-radius:12px; cursor:pointer; margin-bottom:4px; border:1px solid transparent; }
+  .sc:hover { background:#efe8dc; } .sc.on { background:#fff; border-color:var(--line); box-shadow:0 1px 4px rgba(60,40,20,.06); }
+  .sc .t { font-weight:600; font-size:13.5px; line-height:1.3; } .sc .m { display:flex; align-items:center; gap:6px; margin-top:5px; font-size:12px; color:var(--ink2); }
+  .sc .m .hclock { margin-left:auto; font-size:12px; }
+  .sc .st-chip { font-size:11px; padding:1px 8px; }
+  .side .grp { font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink2); margin:14px 8px 6px; }
+  .main { position:relative; overflow:auto; min-height:0; display:flex; flex-direction:column; }
+  .chead { position:sticky; top:0; z-index:4; background:rgba(250,247,242,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .chead-in { max-width:860px; margin:0 auto; padding:12px 20px 8px; display:flex; align-items:center; gap:12px; }
+  .chead h2 { margin:0; font-size:17px; } .chead .cs { margin-top:1px; }
+  .chead .acts { margin-left:auto; display:flex; gap:6px; align-items:center; }
+  .chead .ctx { padding-bottom:10px; }
+  .main .wrap { flex:1; width:100%; padding-bottom:40px; }
+  .main .dock { position:sticky; bottom:0; left:auto; right:auto; padding:24px 20px 16px; }
+  .main .hero { padding:50px 0 10px; } .main .hero h1 { font-size:32px; }
+  .replay-note { text-align:center; font-size:12px; color:var(--ink2); margin:18px 0 0; }
+  .replay-note span { background:#f1ebe1; padding:3px 10px; border-radius:999px; }
+  .resume { display:flex; align-items:center; gap:10px; margin:22px 0 0; color:var(--ink2); font-size:12.5px; }
+  .resume::before, .resume::after { content:""; flex:1; height:1px; background:var(--line); }
+  .poc { top:auto; bottom:8px; right:12px; }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="brand" id="toHome">Monday <i>Navigator</i></div>
+  <div class="crumb" id="crumb"><b>Intake desk</b></div>
+  <div class="me"><span class="av" id="meAv"></span><select id="meSel"></select></div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="view" id="home">
+  <div class="dash">
+    <div class="greet">
+      <div><h1 id="hello"></h1><div class="sub">Thursday, Dec 10 · 3:52 PM · Bronx & Manhattan desk</div></div>
+      <button class="btnp new" id="newBtn">+ New intake</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="bar">
+      <div class="seg" id="scope"><button data-v="mine" class="on">My cases</button><button data-v="all">Whole desk</button></div>
+      <div class="seg" id="sfilter"><button data-v="any" class="on">All</button><button data-v="waiting">Needs info</button><button data-v="ready">Brief ready</button><button data-v="sent">With attorney</button></div>
+      <input class="search" placeholder="Search block, hazard, ID…">
+    </div>
+    <table class="cases"><thead><tr><th>Case</th><th>Block</th><th>Hearing</th><th>Status</th><th>Evidence</th><th>Funds</th><th>Owner</th><th>Updated</th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="fine">Cases hold no tenant names, unit numbers or landlord names. Status and funds are rule-decided.</p>
+  </div>
+</section>
+
+<!-- CASE -->
+<section class="view" id="case" hidden>
+  <aside class="side" id="side"></aside>
+  <div class="main" id="main">
+    <div class="chead"><div class="chead-in"><div><h2 id="cTitle"></h2><div class="cs" id="cSub"></div></div>
+      <div class="acts"><span class="clock">Hearing in <b id="cClock"></b></span><button class="btno" id="cHand">Mark handed to attorney</button></div></div>
+      <div class="ctx" id="ctx"></div></div>
+    <div class="wrap" id="wrap"></div>
+    <div class="dock"><div class="dock-in">
+      <div class="fus" id="fus"></div>
+      <div class="box">
+        <textarea id="input" placeholder="What did the family tell you?"></textarea>
+        <div class="row"><button class="ib">📎 Notice</button><button class="ib">📷 Photo</button><button class="ib">🎙 Dictate</button><span class="muted" style="font-size:12px;margin-left:8px">Names are redacted; nothing is stored.</span><button class="send" id="send">↑</button></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+<div class="poc">POC D · Desk + conversation · every case replays case A's data · <a href="index.html">all designs</a></div>
+
+<script src="shared.js"></script>
+<script src="blocks.js"></script>
+<script>
+const P = POC, H = POC.html, $ = (s) => document.querySelector(s);
+const STAFF = [
+  { id: "mk", name: "Maya K.", color: "#b4532a" },
+  { id: "jt", name: "Jordan T.", color: "#2f6b4f" },
+  { id: "rs", name: "Rosa S.", color: "#3b5b9a" },
+];
+const staff = (id) => STAFF.find((s) => s.id === id);
+const init = (n) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2);
+const avatar = (id) => { const s = staff(id); return `<span class="avs" style="background:${s.color}" title="${s.name}">${init(s.name)}</span>`; };
+const A1 = "Decatur Avenue, Bronx — 2700 block per the notice", A2 = "Yes, at or below 200% FPL";
+
+// Intakes are paralegal notes with no names. Conversation data replays case A for every case (POC).
+let cases = [
+  { id: "c1", title: "No heat + leak near fuse box", sub: "3-day nonpayment notice · 2 children", block: "“400 block”", hearingH: 89, owner: "mk", updated: "just now", answers: [], asked: [], sent: false, intake: P.story },
+  { id: "c2", title: "Mold, son coughing", sub: "Housing Court petition", block: "2700 Block Decatur Ave", hearingH: 140, owner: "mk", updated: "1h ago", answers: [A1, A2], asked: ["why"], sent: false,
+    intake: "Mold on the bathroom ceiling and a leak from the apartment upstairs; her son has been coughing. She has a Housing Court petition. Hearing next Wednesday." },
+  { id: "c3", title: "No hot water, boiler room locked", sub: "Housing Court petition", block: "1300 Block St Nicholas Ave", hearingH: 61, owner: "jt", updated: "25m ago", answers: [A1], asked: [], sent: false,
+    intake: "No hot water for ten days; the boiler room is locked. Petition received, hearing Monday afternoon." },
+  { id: "c4", title: "Rent arrears only", sub: "3-day notice · $2,400", block: "1900 Block Andrews Ave", hearingH: 186, owner: "rs", updated: "yesterday", answers: [A1, A2], asked: ["fund", "memo"], sent: true,
+    intake: "3-day rent notice served Dec 5 for $2,400. No repair problems reported. Hearing the week after next." },
+  { id: "c5", title: "No heat, never called 311", sub: "No court papers yet", block: "—", hearingH: null, owner: "jt", updated: "2h ago", answers: [], asked: [], sent: false,
+    intake: "No heat for two weeks; she never called 311. No court papers yet." },
+];
+let me = "mk", scope = "mine", sfilter = "any", current = null, token = 0;
+
+const status = (c) => {
+  if (!c.intake) return { cls: "new", label: "Draft" };
+  if (c.sent) return { cls: "sent", label: "With attorney" };
+  if (c.answers.length === 0) return { cls: "need", label: "Needs block" };
+  if (c.answers.length === 1) return { cls: "soft", label: "Needs income" };
+  return { cls: "ready", label: "Brief ready" };
+};
+const clock = (h) => h == null ? `<span class="hclock">No date<small>not in court</small></span>` : `<span class="hclock ${h < 72 ? "urgent" : ""}">${Math.floor(h / 24)}d ${h % 24}h<small>${h < 72 ? "under 72h" : "until hearing"}</small></span>`;
+
+/* ---------- dashboard ---------- */
+function renderHome() {
+  $("#hello").textContent = `Good afternoon, ${staff(me).name.split(" ")[0]}`;
+  const pool = cases.filter((c) => scope === "all" || c.owner === me);
+  const n = (f) => pool.filter(f).length;
+  $("#kpis").innerHTML = `
+    <div class="kpi"><div class="k">Open cases</div><div class="v">${n((c) => !c.sent)}</div><div class="s">${scope === "all" ? "whole desk" : "assigned to you"}</div></div>
+    <div class="kpi red" data-f="any"><div class="k">Hearing in under 72h</div><div class="v">${n((c) => c.hearingH != null && c.hearingH < 72 && !c.sent)}</div><div class="s">work these first</div></div>
+    <div class="kpi amb" data-f="waiting"><div class="k">Waiting on information</div><div class="v">${n((c) => ["need", "soft"].includes(status(c).cls))}</div><div class="s">agent asked a question</div></div>
+    <div class="kpi grn" data-f="ready"><div class="k">Briefs ready for review</div><div class="v">${n((c) => status(c).cls === "ready")}</div><div class="s">hand to an attorney tonight</div></div>`;
+  $("#kpis").querySelectorAll("[data-f]").forEach((k) => (k.onclick = () => { sfilter = k.dataset.f; syncSeg(); renderHome(); }));
+  const rows = pool
+    .filter((c) => sfilter === "any" || (sfilter === "waiting" && ["need", "soft"].includes(status(c).cls)) || status(c).cls === sfilter)
+    .sort((a, b) => (a.hearingH ?? 9e9) - (b.hearingH ?? 9e9));
+  $("#rows").innerHTML = rows.length ? rows.map((c) => {
+    const s = status(c), a = c.answers.length;
+    return `<tr data-id="${c.id}"><td><div class="ct">${c.title}</div><div class="cs">${c.sub}</div></td><td>${c.block}</td><td>${clock(c.hearingH)}</td>
+      <td><span class="st-chip ${s.cls}">${s.label}</span></td><td class="mini-ev">${a ? "<b>Strong</b> · 11 on block" : '<span class="muted">not searched</span>'}</td>
+      <td>${a === 0 ? '<span class="muted">—</span>' : a === 1 ? "1 / 4 <span class='muted'>(income?)</span>" : "<b>4 / 4</b> eligible"}</td>
+      <td>${avatar(c.owner)}</td><td class="cs">${c.updated}</td></tr>`;
+  }).join("") : `<tr class="empty-row"><td colspan="8">Nothing here.</td></tr>`;
+  $("#rows").querySelectorAll("tr[data-id]").forEach((r) => (r.onclick = () => openCase(r.dataset.id)));
+}
+const syncSeg = () => {
+  document.querySelectorAll("#scope button").forEach((b) => b.classList.toggle("on", b.dataset.v === scope));
+  document.querySelectorAll("#sfilter button").forEach((b) => b.classList.toggle("on", b.dataset.v === sfilter));
+};
+document.querySelectorAll("#scope button").forEach((b) => (b.onclick = () => { scope = b.dataset.v; syncSeg(); renderHome(); }));
+document.querySelectorAll("#sfilter button").forEach((b) => (b.onclick = () => { sfilter = b.dataset.v; syncSeg(); renderHome(); }));
+$("#meSel").innerHTML = STAFF.map((s) => `<option value="${s.id}">${s.name} · paralegal</option>`).join("");
+$("#meSel").onchange = () => { me = $("#meSel").value; paintMe(); current ? renderSide() : renderHome(); };
+const paintMe = () => { const s = staff(me); $("#meAv").textContent = init(s.name); $("#meAv").style.background = s.color; };
+
+function showHome() {
+  token++; current = null; P.speed = 1;
+  $("#case").hidden = true; $("#home").hidden = false;
+  $("#crumb").innerHTML = "<b>Intake desk</b>";
+  renderHome();
+}
+$("#toHome").onclick = showHome;
+$("#newBtn").onclick = () => {
+  const c = { id: "c" + Date.now(), title: "New intake", sub: "not started", block: "—", hearingH: null, owner: me, updated: "just now", answers: [], asked: [], sent: false, intake: "" };
+  cases.unshift(c); openCase(c.id);
+};
+
+/* ---------- case view ---------- */
+function renderSide() {
+  const mine = cases.filter((c) => c.owner === me), rest = cases.filter((c) => c.owner !== me);
+  const item = (c) => { const s = status(c); return `<div class="sc ${current && current.id === c.id ? "on" : ""}" data-id="${c.id}"><div class="t">${c.title}</div><div class="m"><span class="st-chip ${s.cls}">${s.label}</span>${avatar(c.owner)}${c.hearingH != null ? `<span class="hclock ${c.hearingH < 72 ? "urgent" : ""}">${Math.floor(c.hearingH / 24)}d ${c.hearingH % 24}h</span>` : ""}</div></div>`; };
+  $("#side").innerHTML = `<div class="sh"><button class="back" id="back">← All cases</button><button class="btno" id="new2">+ New</button></div>
+    <div class="grp">Mine</div>${mine.map(item).join("") || '<div class="cs" style="padding:0 8px">None</div>'}<div class="grp">Rest of the desk</div>${rest.map(item).join("")}`;
+  $("#back").onclick = showHome; $("#new2").onclick = () => $("#newBtn").click();
+  $("#side").querySelectorAll(".sc").forEach((x) => (x.onclick = () => openCase(x.dataset.id)));
+}
+const paintHead = (c) => {
+  $("#cTitle").textContent = c.title;
+  $("#cSub").innerHTML = `${c.sub} · ${c.block} · owner ${staff(c.owner).name}`;
+  $("#cClock").textContent = c.hearingH == null ? "—" : `${c.hearingH}h`;
+  $("#cHand").textContent = c.sent ? "✓ With attorney" : "Mark handed to attorney";
+  $("#crumb").innerHTML = `<a id="cr0">Intake desk</a> / <b>${c.title}</b>`; $("#cr0").onclick = showHome;
+};
+
+function openCase(id) {
+  const c = cases.find((x) => x.id === id); current = c; const my = ++token;
+  $("#home").hidden = true; $("#case").hidden = false;
+  renderSide(); paintHead(c);
+  $("#cHand").onclick = () => { c.sent = !c.sent; paintHead(c); renderSide(); };
+  const wrap = $("#wrap"), main = $("#main");
+  wrap.innerHTML = ""; $("#ctx").classList.remove("show"); $("#ctx").innerHTML = ""; $("#fus").innerHTML = ""; $("#input").value = "";
+  const live = () => my === token;
+  const replaying = () => P.speed === 0;
+  const scroll = () => main.scrollTo({ top: main.scrollHeight, behavior: replaying() ? "auto" : "smooth" });
+  const turn = (cls, html) => { if (!live()) return document.createElement("div"); const d = document.createElement("div"); d.className = "turn " + cls; d.innerHTML = html; wrap.appendChild(d); scroll(); return d; };
+  const agentTurn = (inner) => turn("agent", `<div class="av"><i></i>Navigator</div>${inner}`);
+  let cards = null, fundCard = null, pending = null, asks = 0;
+  const card = (title, src, html) => { if (!cards || !live()) return; const el = document.createElement("div"); el.className = "card"; el.innerHTML = `${title || src ? `<h4>${title}<span class="src mono">${src || ""}</span></h4>` : ""}${html}`; cards.appendChild(el); scroll(); return el; };
+  const goLive = () => {
+    if (!replaying()) return; P.speed = 1;
+    if (c.answers.length || c.asked.length) { const r = document.createElement("div"); r.className = "resume"; r.textContent = `Picked up where ${c.owner === me ? "you" : staff(c.owner).name} left off · ${c.updated}`; wrap.appendChild(r); }
+    scroll();
+  };
+  const touch = () => { c.updated = "just now"; renderSide(); };
+
+  const ui = {
+    user: (t) => turn("user", `<div class="b">${P.esc(t)}</div>`),
+    say: (h) => agentTurn(`<div class="txt">${h}</div>`),
+    busy: (b) => { if (live()) $("#send").disabled = b; },
+    slots: (list) => { if (!live()) return; $("#ctx").classList.add("show"); $("#ctx").innerHTML = H.slots(list); },
+    progress(title, steps, onDone) {
+      const t0 = Date.now();
+      const d = agentTurn(`<div class="act"><div class="act-h"><span class="spin"></span><span class="now">${title}…</span><span class="tm">0.0s</span><span class="chev">▾</span></div><ol>${steps.map((s) => `<li class="st"><span class="l">${s.label}</span><span class="tool mono">${P.esc(s.tool)}</span><div class="det"><span>${P.esc(s.detail)}</span></div></li>`).join("")}</ol></div><div class="cards"></div>`);
+      const act = d.querySelector(".act"), lis = d.querySelectorAll(".st");
+      cards = d.querySelector(".cards");
+      if (act) act.querySelector(".act-h").onclick = () => act.classList.toggle("collapsed");
+      const timer = setInterval(() => { if (act) act.querySelector(".tm").textContent = ((Date.now() - t0) / 1000).toFixed(1) + "s"; }, 100);
+      const total = steps.reduce((s, x) => s + x.ms, 0);
+      const done = P.run(steps, (i, st) => {
+        if (!lis[i]) return;
+        lis[i].className = "st " + st;
+        if (st === "run") act.querySelector(".now").textContent = steps[i].label + "…";
+        if (st === "done") onDone && onDone(steps[i].key);
+        scroll();
+      }).then(() => { clearInterval(timer); if (!act) return; act.classList.add("fin", "collapsed"); act.querySelector(".now").textContent = `${title} · ${steps.length} steps`; if (replaying()) act.querySelector(".tm").textContent = (total / 1000).toFixed(1) + "s"; });
+      return { done };
+    },
+    ask(q, chips) {
+      if (!live()) return new Promise(() => {});
+      const i = asks++;
+      const d = agentTurn(`<div class="ask"><div class="q">${q}</div><div class="chips">${chips.map((x) => `<button class="chip">${P.esc(x)}</button>`).join("")}</div></div>`);
+      if (c.answers[i] != null && replaying()) { d.querySelector(".chips") && d.querySelector(".chips").classList.add("used"); return Promise.resolve(c.answers[i]); }
+      goLive();
+      $("#input").placeholder = "Type an answer, or tap one above";
+      return new Promise((res) => {
+        const fin = (t) => { if (!live()) return; d.querySelector(".chips").classList.add("used"); pending = null; $("#input").value = ""; c.answers.push(t); if (i === 0) { c.block = "2700 Block Decatur Ave"; c.title === "New intake" && (c.title = "No heat + leak"); paintHead(c); } touch(); res(t); };
+        d.querySelectorAll(".chip").forEach((b) => (b.onclick = () => fin(b.textContent)));
+        pending = fin;
+      });
+    },
+    stage(k) {
+      if (!live()) return;
+      if (k === "rewrite") card("Search phrasing", "rewrite_for_search", `<div class="rw-l"><span>Tenant's words</span>→<span>inspector register</span></div><div class="rw mono">${P.esc(P.rewrite)}</div>`);
+      if (k === "filter") { card("311 evidence", "search_complaints · eligible = true", `<div class="two"><div>${H.strength()}</div><div>${H.funnel()}</div></div><div style="height:12px"></div>${H.evidence(4)}`); card("Thrown back", "exclusion_reason", H.excluded(true)); }
+      if (k === "tract") card("Neighborhood", "tract_context", H.tract());
+      if (k === "law") card("Law that may apply", "raw_statute_text", H.statutes());
+      if (k === "funds") fundCard = card("Relief funds", "assemble_brief · rule-decided", H.funds("before"));
+      if (k === "funds2") { if (fundCard) fundCard.style.opacity = 0.45; card("Relief funds · updated with income", "assemble_brief · rule-decided", H.funds("after")); }
+      if (k === "ground") card("", "", H.boundary());
+      if (k === "done") cards = null;
+    },
+    answer(k) { agentTurn(`<div class="card">${H.answer(k)}</div>`); },
+    async followups(list, pick) {
+      if (!live()) return;
+      const draw = () => {
+        $("#fus").innerHTML = list.map((f, i) => `<button class="chip" data-i="${i}">${P.esc(f.q)}</button>`).join("");
+        $("#fus").querySelectorAll(".chip").forEach((b) => (b.onclick = async () => { const f = list[b.dataset.i]; c.asked.push(f.key); touch(); await pick(f); }));
+      };
+      for (const key of c.asked.slice()) { if (!live()) return; await pick(list.find((f) => f.key === key)); }
+      if (!live()) return;
+      goLive(); draw();
+      $("#input").placeholder = "Ask anything about this case";
+    },
+  };
+
+  function answerFromBox() { const t = $("#input").value.trim(); if (t && pending) pending(t); }
+  if (!c.intake) {
+    P.speed = 1;
+    wrap.innerHTML = `<div class="hero"><h1 class="serif">New intake</h1><p>Type what the family told you. I'll ask for what's missing before I search.</p></div>`;
+    $("#fus").innerHTML = `<button class="chip" id="ex">Thursday 3:40pm — README example</button>`;
+    $("#ex").onclick = () => { $("#input").value = P.story; $("#input").focus(); };
+    $("#input").placeholder = "What did the family tell you?";
+    $("#send").disabled = false;
+    $("#send").onclick = () => {
+      const t = $("#input").value.trim(); if (!t) return;
+      c.intake = t; c.title = "No heat + leak"; c.sub = "intake started"; paintHead(c); touch();
+      wrap.innerHTML = ""; $("#fus").innerHTML = ""; $("#input").value = "";
+      $("#send").onclick = answerFromBox;
+      P.flow(ui, t);
+    };
+    return;
+  }
+  $("#send").onclick = answerFromBox;
+  P.speed = 0;
+  P.flow(ui, c.intake);
+}
+$("#input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#send").click(); } });
+
+paintMe(); renderHome();
+</script>
+</body>
+</html>

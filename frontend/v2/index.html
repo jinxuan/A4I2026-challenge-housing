@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monday Navigator</title>
+<script src="../config.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="hdr">
+  <div class="brand" id="toHome">Monday <i>Navigator</i></div>
+  <nav class="tabs"><a data-v="home" class="on">Cases</a><a data-v="data">Data and audit</a></nav>
+  <div class="crumb" id="crumb"></div>
+  <span class="conn" id="conn">connecting…</span>
+  <div class="me"><span class="av" id="meAv"></span><select id="meSel"></select></div>
+</header>
+
+<section class="view" id="home">
+  <div class="dash">
+    <div class="greet">
+      <div><h1 id="hello"></h1><div class="sub">Legal-aid intake desk · New York · <span id="today"></span></div></div>
+      <div class="newgrp"><button class="btno big" id="voiceBtn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg> Voice intake</button><button class="btnp new" id="newBtn">+ New intake</button></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="bar">
+      <div class="seg" id="scope"><button data-v="mine" class="on">My cases</button><button data-v="all">Whole desk</button></div>
+      <div class="seg" id="sfilter"><button data-v="any" class="on">All</button><button data-v="waiting">Needs info</button><button data-v="ready">Brief ready</button><button data-v="sent">With attorney</button></div>
+    </div>
+    <table class="cases"><thead><tr><th>Case</th><th>Block</th><th>Hearing</th><th>Status</th><th>Evidence</th><th>Funds</th><th>Owner</th><th>Updated</th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="fine">Cases hold no tenant names, unit numbers or landlord names. Nothing is stored in the browser. Evidence, funds and ranking are decided by rules in code.</p>
+  </div>
+</section>
+
+<section class="view" id="case" hidden>
+  <aside class="side" id="side"></aside>
+  <div class="main" id="main">
+    <div class="chead"><div class="chead-in"><div><h2 id="cTitle"></h2><div class="cs" id="cSub"></div></div>
+      <div class="acts"><span class="clock" id="cClock"></span><button class="btno" id="cBrief" hidden>Open brief</button><button class="btno" id="cHand">Mark handed to attorney</button></div></div>
+      <div class="ctx" id="ctx"></div></div>
+    <div class="wrap" id="wrap"></div>
+    <div class="dock"><div class="dock-in">
+      <div class="fus" id="fus"></div>
+      <div class="vdock" id="vdock" hidden>
+        <button class="mic" id="mic" aria-label="Start talking"><span class="ring"></span><span class="mic-ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></span></button>
+        <div class="vinfo">
+          <div class="vstate" id="vstate">Tap to talk</div>
+          <canvas id="wave" width="520" height="56"></canvas>
+          <div class="vopts"><label><input type="checkbox" id="speak" checked> Read replies aloud</label><label><input type="checkbox" id="handsfree" checked> Hands-free (listen again after each reply, stop on silence)</label><a id="typeInstead">Type instead</a></div>
+        </div>
+      </div>
+      <div class="box" id="tbox">
+        <textarea id="input" placeholder="What did the family tell you?"></textarea>
+        <div class="row"><label class="ib"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 2.1 2.1L17 9.2a3 3 0 0 0-4.2-4.2L6.3 11.4a4.5 4.5 0 0 0 6.4 6.4L19 11.5"/></svg> Notice / photo<input type="file" id="file" accept="image/*,application/pdf" multiple hidden></label><span class="muted" id="files" style="font-size:12px"></span><span class="muted" style="font-size:12px;margin-left:8px">Names are redacted; nothing is stored.</span><button class="send" id="send">↑</button></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="view" id="brief" hidden><div class="bdoc" id="bdoc"></div></section>
+<section class="view" id="data" hidden><iframe src="data.html" title="Data and audit"></iframe></section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
