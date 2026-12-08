@@ -1,0 +1,189 @@
+{
+  "intake": {
+    "summary": "Per the tenant's account: a ground-floor shop with a leak. Commercial tenancy.",
+    "block_address": "2700 Block Decatur Avenue, New York, NY",
+    "census_tract_geoid": "36005040502",
+    "borough": "Bronx",
+    "hearing_at": "2026-12-14T09:00:00-05:00",
+    "hearing_in_hours": 116,
+    "notice": {
+      "type": "nonpayment petition",
+      "served_on": "2026-11-24",
+      "days_given": 14,
+      "rent_owed_usd": 3150
+    },
+    "hazards": [
+      "leak"
+    ],
+    "household": {
+      "children": 0,
+      "income_band": "unknown",
+      "residential": false
+    },
+    "urgency": {
+      "score": 0.3,
+      "reasons": [
+        "hearing in under 5 days"
+      ]
+    }
+  },
+  "screening": [
+    {
+      "rule": "residential tenancy",
+      "result": "fail",
+      "effect": "all 4 funds ineligible (residential_tenants_only); flagged for the attorney"
+    }
+  ],
+  "evidence": [
+    {
+      "request_id": "NYC-19350315",
+      "block_address": "2700 Block Decatur Avenue, New York, NY",
+      "raw_complaint_type": "HPD CLASS C HABITABILITY VIOLATION",
+      "inspection_status": "Open - HPD Class Violation",
+      "similarity": 0.48,
+      "same_block": true,
+      "weak": false,
+      "why_relevant": "Open Class C violation on the same block as the reported leak and mold."
+    }
+  ],
+  "excluded": [
+    {
+      "request_id": "DECOY-NEWY-04",
+      "exclusion_reason": "Excluded: Closed - Abated on 2026-06-18, no active hazard to corroborate",
+      "similarity": 0.61
+    },
+    {
+      "request_id": "DECOY-NEWY-01",
+      "exclusion_reason": "Excluded: Commercial property, not a residential tenancy",
+      "similarity": 0.57
+    }
+  ],
+  "evidence_strength": {
+    "level": "strong",
+    "rule": "≥1 eligible record on the same block with cosine distance ≤ 0.85",
+    "inputs": {
+      "eligible_same_block": 1,
+      "eligible_same_tract": 1,
+      "best_distance": 0.52
+    }
+  },
+  "statutes": [],
+  "funds": [
+    {
+      "bulletin_id": "BUL-NY-01",
+      "program_name": "NYC Human Resources Administration Emergency Assistance (One Shot Deal)",
+      "administering_agency": "NYC Department of Social Services",
+      "max_usd": 15000,
+      "intake_url": "https://access.nyc.gov",
+      "status": "ineligible",
+      "why": "residential_tenants_only: commercial tenancy.",
+      "rank": 1
+    },
+    {
+      "bulletin_id": "BUL-NY-02",
+      "program_name": "NYC Local Law 136 Right to Counsel & HPD Class C Spiegel Defense",
+      "administering_agency": "The Legal Aid Society of New York",
+      "max_usd": 4000,
+      "intake_url": "https://legalaidnyc.org",
+      "status": "ineligible",
+      "why": "residential_tenants_only: commercial tenancy.",
+      "rank": 2
+    },
+    {
+      "bulletin_id": "BUL-NY-03",
+      "program_name": "CityFHEPS Prevention & Housing Court Arrears Pathway",
+      "administering_agency": "NYC DSS Homebase Network",
+      "max_usd": 18000,
+      "intake_url": "https://nyc.gov/site/hra",
+      "status": "ineligible",
+      "why": "residential_tenants_only: commercial tenancy.",
+      "rank": 3
+    },
+    {
+      "bulletin_id": "BUL-NY-04",
+      "program_name": "Emergency Repair Program Tenant Stabilization & Escrow Clinic",
+      "administering_agency": "BronxWorks & RiseBoro Legal Clinic",
+      "max_usd": 5500,
+      "intake_url": "https://bronxworks.org",
+      "status": "ineligible",
+      "why": "residential_tenants_only: commercial tenancy.",
+      "rank": 4
+    }
+  ],
+  "next_steps": {
+    "days_0_3": [],
+    "days_4_14": [
+      "Attorney decides whether to refer the commercial case elsewhere."
+    ],
+    "days_15_plus": []
+  },
+  "attorney_options": [
+    "This tool does not cover commercial tenancies; flagged for the attorney."
+  ],
+  "tract": {
+    "severe_rent_burden_rate": 0.3209,
+    "rent_burden_pctile_in_metro": 0.77,
+    "annual_filings_modeled": 368,
+    "open_residential_311_count": 15,
+    "silent_distress_flag": false,
+    "provenance_note": "ACS 5-Year (real) | eviction filings MODELED from county baselines | 311 real, 100-block"
+  },
+  "equity_note": "This tract is not one of the 45 silent-distress tracts.",
+  "fallback": {
+    "needed": false,
+    "draft_311_complaint": "",
+    "photo_checklist": []
+  },
+  "evidence_boundary": "311 records are block-level, not unit-level: they show conditions reported on the block, not in the tenant's unit. Eviction filing counts are modeled baselines, not this tenant's docket. Intake facts are the tenant's account and papers; the attorney must verify them.",
+  "memo_markdown": "**DRAFT for paralegal review**\n\nCommercial tenancy: this tool does not cover the case, and it is flagged for the attorney. All 4 funds ineligible (BUL-NY-01, BUL-NY-02, BUL-NY-03, BUL-NY-04). Block record NYC-19350315 is shown for context only.",
+  "trace": [
+    {
+      "step": "extract_intake",
+      "status": "done",
+      "why": "facts extracted, raw input dropped",
+      "ms": 1800
+    },
+    {
+      "step": "screening",
+      "status": "done",
+      "why": "rules from bulletin rows",
+      "ms": 4
+    },
+    {
+      "step": "rewrite_for_search",
+      "status": "done",
+      "why": "tenant words → inspector register",
+      "ms": 900
+    },
+    {
+      "step": "search_block_evidence",
+      "status": "done",
+      "why": "top 20 by cosine distance, eligible filter",
+      "ms": 2100
+    },
+    {
+      "step": "get_tract_context",
+      "status": "done",
+      "why": "tract_context view",
+      "ms": 700
+    },
+    {
+      "step": "assemble_brief",
+      "status": "done",
+      "why": "funds, strength, ranking in Python",
+      "ms": 12
+    },
+    {
+      "step": "grounding_check",
+      "status": "done",
+      "why": "every ID in memo found in brief",
+      "ms": 3
+    },
+    {
+      "step": "memo",
+      "status": "done",
+      "why": "Gemini memo from brief IDs only",
+      "ms": 4200
+    }
+  ]
+}

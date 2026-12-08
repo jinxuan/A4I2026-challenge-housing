@@ -1,0 +1,184 @@
+{
+  "intake": {
+    "summary": "Per the tenant's account: emergency boiler shutdown and a ceiling leak. No block given.",
+    "block_address": "",
+    "census_tract_geoid": "",
+    "borough": "",
+    "hearing_at": "",
+    "hearing_in_hours": null,
+    "notice": {
+      "type": "",
+      "served_on": "",
+      "days_given": null,
+      "rent_owed_usd": null
+    },
+    "hazards": [
+      "no heat",
+      "leak"
+    ],
+    "household": {
+      "children": 0,
+      "income_band": "unknown",
+      "residential": true
+    },
+    "urgency": {
+      "score": 0.4,
+      "reasons": [
+        "no heat"
+      ]
+    }
+  },
+  "screening": [
+    {
+      "rule": "block known",
+      "result": "unknown",
+      "effect": "agent asks: Which block?"
+    },
+    {
+      "rule": "income ≤200% FPL",
+      "result": "unknown",
+      "effect": "BUL-NY-01..03 pending_income"
+    }
+  ],
+  "evidence": [],
+  "excluded": [
+    {
+      "request_id": "DECOY-NEWY-04",
+      "exclusion_reason": "Excluded: Closed - Abated on 2026-06-18, no active hazard to corroborate",
+      "similarity": 0.62
+    },
+    {
+      "request_id": "DECOY-NEWY-07",
+      "exclusion_reason": "Excluded: Closed - No Violation on 2026-08-22, no active hazard to corroborate",
+      "similarity": 0.6
+    },
+    {
+      "request_id": "DECOY-NEWY-09",
+      "exclusion_reason": "Excluded: Closed - No Violation on 2026-09-19, no active hazard to corroborate",
+      "similarity": 0.58
+    },
+    {
+      "request_id": "DECOY-NEWY-01",
+      "exclusion_reason": "Excluded: Commercial property, not a residential tenancy",
+      "similarity": 0.55
+    }
+  ],
+  "evidence_strength": {
+    "level": "none",
+    "rule": "nothing eligible, or best distance > 0.90",
+    "inputs": {
+      "eligible_same_block": 0,
+      "eligible_same_tract": 0,
+      "best_distance": null
+    }
+  },
+  "statutes": [],
+  "funds": [
+    {
+      "bulletin_id": "BUL-NY-01",
+      "program_name": "NYC Human Resources Administration Emergency Assistance (One Shot Deal)",
+      "administering_agency": "NYC Department of Social Services",
+      "max_usd": 15000,
+      "intake_url": "https://access.nyc.gov",
+      "status": "pending_income",
+      "why": "Income not given.",
+      "rank": 1
+    },
+    {
+      "bulletin_id": "BUL-NY-03",
+      "program_name": "CityFHEPS Prevention & Housing Court Arrears Pathway",
+      "administering_agency": "NYC DSS Homebase Network",
+      "max_usd": 18000,
+      "intake_url": "https://nyc.gov/site/hra",
+      "status": "pending_income",
+      "why": "Income not given.",
+      "rank": 2
+    },
+    {
+      "bulletin_id": "BUL-NY-02",
+      "program_name": "NYC Local Law 136 Right to Counsel & HPD Class C Spiegel Defense",
+      "administering_agency": "The Legal Aid Society of New York",
+      "max_usd": 4000,
+      "intake_url": "https://legalaidnyc.org",
+      "status": "pending_income",
+      "why": "Income not given; no eligible 311 record yet.",
+      "rank": 3
+    },
+    {
+      "bulletin_id": "BUL-NY-04",
+      "program_name": "Emergency Repair Program Tenant Stabilization & Escrow Clinic",
+      "administering_agency": "BronxWorks & RiseBoro Legal Clinic",
+      "max_usd": 5500,
+      "intake_url": "https://bronxworks.org",
+      "status": "ineligible",
+      "why": "requires_open_habitability_case: no eligible 311 record.",
+      "rank": 4
+    }
+  ],
+  "next_steps": {
+    "days_0_3": [],
+    "days_4_14": [],
+    "days_15_plus": []
+  },
+  "attorney_options": [],
+  "tract": {
+    "severe_rent_burden_rate": null,
+    "rent_burden_pctile_in_metro": null,
+    "annual_filings_modeled": null,
+    "open_residential_311_count": null,
+    "silent_distress_flag": null,
+    "provenance_note": ""
+  },
+  "equity_note": "",
+  "fallback": {
+    "needed": true,
+    "draft_311_complaint": "",
+    "photo_checklist": []
+  },
+  "evidence_boundary": "311 records are block-level, not unit-level: they show conditions reported on the block, not in the tenant's unit. Eviction filing counts are modeled baselines, not this tenant's docket. Intake facts are the tenant's account and papers; the attorney must verify them.",
+  "memo_markdown": "**DRAFT for paralegal review**\n\nWhich block? The search ran without a block; every surfacing planted record was thrown back: DECOY-NEWY-04, DECOY-NEWY-07, DECOY-NEWY-09, DECOY-NEWY-01.",
+  "trace": [
+    {
+      "step": "extract_intake",
+      "status": "done",
+      "why": "facts extracted, raw input dropped",
+      "ms": 1500
+    },
+    {
+      "step": "screening",
+      "status": "done",
+      "why": "block unknown",
+      "ms": 3
+    },
+    {
+      "step": "search_block_evidence",
+      "status": "done",
+      "why": "forced search, no block filter",
+      "ms": 2000
+    },
+    {
+      "step": "get_tract_context",
+      "status": "skipped",
+      "why": "no tract",
+      "ms": 0
+    },
+    {
+      "step": "assemble_brief",
+      "status": "done",
+      "why": "",
+      "ms": 9
+    },
+    {
+      "step": "grounding_check",
+      "status": "done",
+      "why": "",
+      "ms": 2
+    },
+    {
+      "step": "memo",
+      "status": "done",
+      "why": "",
+      "ms": 3000
+    }
+  ]
+}
