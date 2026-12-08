@@ -39,11 +39,14 @@ bash deploy/preflight.sh
 bash deploy/deploy.sh
 ```
 
-With Gemini Live captions, name a Live-capable model available in your project:
+Gemini Live captions use `gemini-3.8-live` by default. To use a different Live
+model, override it:
 
 ```
 LIVE_TRANSCRIBE_MODEL=<live-model-id> bash deploy/deploy.sh
 ```
+
+To use browser captions instead, switch the engine on the app's Settings page.
 
 The last lines print the app URL.
 
@@ -78,7 +81,7 @@ Set these as environment variables in front of the command, for example `REGION=
 | `REGION` | `us-central1` | Cloud Run region |
 | `SERVICE` | `ny-bridgeway` | Cloud Run service name |
 | `BRIDGEWAY_MODEL` | `gemini-2.5-flash` | Model for the brief agent |
-| `LIVE_TRANSCRIBE_MODEL` | unset | Live-capable model for captions. Unset: the app uses browser captions |
+| `LIVE_TRANSCRIBE_MODEL` | `gemini-3.8-live` | Live-capable model for captions. If it is unavailable, the app falls back to browser captions |
 | `MODEL_LOCATION` | same as `REGION` | Vertex AI location for the models |
 | `PUBLIC` | `true` | `false` deploys a private service (see below) |
 | `DATASET` | `a4i_housing` | Dataset checked by preflight |
@@ -119,7 +122,7 @@ Then use Cloud Shell's **Web Preview → Preview on port 8080**. In a second Clo
 | Smoke test: "could not call its model" | Wrong model id or location, or Vertex AI not available to the service account. Try `MODEL_LOCATION=us-central1` or another `BRIDGEWAY_MODEL`, then redeploy. |
 | Smoke test: agent did not call `list_blocks` | Run `bash deploy/logs.sh`. Look for "data MCP server did not start" (Toolbox problem) or a BigQuery error (missing object or permission). |
 | Brief opens but evidence is empty and the thread shows an error about `search_complaints` | The table function is missing or its columns differ from `mcp/tools.yaml`. Compare with `bq show --routine a4i_housing.search_complaints`. |
-| Recorder shows "Gemini Live is not reachable" | `LIVE_TRANSCRIBE_MODEL` is unset or not a Live model in that location. The recording continues with browser captions. |
+| Recorder shows "Gemini Live is not reachable" | `LIVE_TRANSCRIBE_MODEL` (default `gemini-3.8-live`) is not a Live model available in that project and location. The recording continues with browser captions. |
 | Top bar shows "Mock fallback" | The live agent call failed and the app used its built-in mock. Hover the pill for the error; check the logs. |
 | A case's follow-up fails after a redeploy | Sessions are in memory and were lost. Send the transcript again. |
 | Build fails downloading `toolbox` | The pinned Toolbox version moved. Set a current version in the `Dockerfile` (`TOOLBOX_VERSION`). |

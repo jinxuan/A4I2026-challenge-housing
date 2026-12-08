@@ -9,7 +9,7 @@
 #   REGION                  default: us-central1
 #   SERVICE                 default: ny-bridgeway
 #   BRIDGEWAY_MODEL         default: gemini-2.5-flash
-#   LIVE_TRANSCRIBE_MODEL   a Live-capable model id; unset = browser captions only
+#   LIVE_TRANSCRIBE_MODEL   Live-capable model id; default: gemini-3.8-live
 #   MODEL_LOCATION          default: same as REGION
 #   PUBLIC                  default: true (anyone with the URL can open it); false = private
 source "$(dirname "$0")/common.sh"
