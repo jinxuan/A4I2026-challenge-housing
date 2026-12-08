@@ -525,7 +525,7 @@ async function run() {
     state.status = state.brief ? "Brief ready" : "Waiting for your answer";
   } catch (e) {
     state.status = "";
-    state.error = `${e.message}. ${isFixtures(state.cfg) ? "" : "Check the Agent connection page: is the api_server running, with --allow_origins set to this page's origin?"}`;
+    state.error = `${e.message} (agent URL tried: ${state.cfg.agentUrl}). ${isFixtures(state.cfg) ? "" : "Check the Agent connection page: is the api_server running, with --allow_origins set to this page's origin?"}`;
   } finally {
     state.running = false;
     render();

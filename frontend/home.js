@@ -138,7 +138,7 @@ async function send(text) {
     }
     $("status").textContent = "";
   } catch (e) {
-    state.turns.push({ who: "agent", text: `Error: ${e.message}. Nothing above came from this attempt.` });
+    state.turns.push({ who: "agent", text: `Error: ${e.message} (agent URL tried: ${cfg.agentUrl}). Nothing above came from this attempt. Override with ?agent=<url>.` });
     $("status").textContent = "";
   } finally {
     state.busy = false;
