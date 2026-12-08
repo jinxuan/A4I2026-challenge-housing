@@ -4,8 +4,13 @@ from __future__ import annotations
 import asyncio
 import uuid
 
-from google.adk.runners import InMemoryRunner
-from google.genai import types
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "apps"))
+
+from google.adk.runners import InMemoryRunner  # noqa: E402
+from google.genai import types  # noqa: E402
 
 from monday_navigator.agent import root_agent  # noqa: E402
 
@@ -30,8 +35,16 @@ async def _run(messages: list[str]) -> dict:
     return {"texts": texts, "brief": s.state.get("brief")}
 
 
+_LOOP: asyncio.AbstractEventLoop | None = None
+
+
 def run_conversation(messages: list[str]) -> dict:
-    return asyncio.run(_run(messages))
+    # One event loop for the whole process: the Toolbox client keeps HTTP sessions bound to the loop
+    # it was created on, so a fresh asyncio.run() per conversation breaks every call after the first.
+    global _LOOP
+    if _LOOP is None:
+        _LOOP = asyncio.new_event_loop()
+    return _LOOP.run_until_complete(_run(messages))
 
 
 if __name__ == "__main__":
