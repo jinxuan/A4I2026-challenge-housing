@@ -1,8 +1,8 @@
 # CLAUDE.md
 
-This is the team repo for the Agents for Impact 2026 housing challenge (NYC, Dec 8). We are building **Before Monday**, an agent for the **legal-aid paralegal**, not the tenant. The paralegal types a family's story in and gets a Brief an attorney can review that night.
+This is the team repo for the Agents for Impact 2026 housing challenge (NYC, Dec 8). We are building **Monday Navigator**, an agent for the **legal-aid paralegal**, not the tenant. The paralegal types a family's story in and gets a brief an attorney can review that night.
 
-- The build spec is in `PROMPT.md`: goal, acceptance checks, invariants, frozen contract, and when to stop.
+- What we build and why is in `PROMPT.md`.
 - The challenge rules and judging criteria are in `README.md`.
 - Decisions you make while building go in `DECISIONS.md`, one line each: `date · question · choice · why`.
 
