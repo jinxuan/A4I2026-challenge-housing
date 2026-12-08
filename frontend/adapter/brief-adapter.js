@@ -207,10 +207,16 @@ function matches(b) {
 
 function tract(b) {
   const t = b.tract || {};
+  const ordinal = (v) => {
+    if (typeof v !== "number") return MISSING;
+    const n = Math.round(v * 100);
+    const suf = n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th");
+    return `${n}${suf} percentile`;
+  };
   const pct = (v) => (typeof v === "number" ? `${(v * 100).toFixed(1)}%` : MISSING);
   const rows = [
     { key: "severe_rent_burden_rate", label: "Severe rent burden (renters paying 50%+)", value: pct(t.severe_rent_burden_rate) },
-    { key: "rent_burden_pctile_in_metro", label: "Rent-burden percentile in the metro", value: pct(t.rent_burden_pctile_in_metro) },
+    { key: "rent_burden_pctile_in_metro", label: "Rent-burden percentile in the metro", value: ordinal(t.rent_burden_pctile_in_metro) },
     { key: "annual_filings_modeled", label: "Eviction filings per year (modeled)", value: str(t.annual_filings_modeled) },
     { key: "open_residential_311_count", label: "Open residential 311 cases", value: str(t.open_residential_311_count) },
   ];

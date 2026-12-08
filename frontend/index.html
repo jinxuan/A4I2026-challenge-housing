@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monday Navigator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <span class="name">Monday Navigator</span>
+    <span class="note">For legal-aid paralegals. Every brief is a draft for attorney review.</span>
+    <span class="mode" id="modeTag"></span>
+  </header>
+  <div class="layout">
+    <nav class="sidebar" aria-label="Navigation">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">M</div>
+        <div><b>Monday Navigator</b><small>Agents for Impact 2026 · NYC</small></div>
+      </div>
+      <div class="navlabel">Workspace</div>
+      <div class="nav"><a href="#/caseload" data-route="caseload">◇ Caseload</a></div>
+      <div class="navlabel">Case flow</div>
+      <div class="nav" id="stepsNav"></div>
+      <div class="navlabel">Reference</div>
+      <div class="nav"><a href="#/equity" data-route="equity">⚖ Equity Audit</a></div>
+      <div class="navlabel">System</div>
+      <div class="nav"><a href="#/connection" data-route="connection">⚙ Agent connection</a></div>
+      <div class="sidefoot">
+        <span class="pill" id="sideMode"></span>
+        <p style="margin-top:8px">Nothing you type, record or upload is stored. Legal judgment stays with the attorney.</p>
+      </div>
+    </nav>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

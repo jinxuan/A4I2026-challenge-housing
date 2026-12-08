@@ -1,8 +1,23 @@
 # frontend (before-monday-web)
 
-- `adapter/brief-adapter.js`: maps the single `brief` session-state key onto the six step pages (triage, 311 corroboration, statute & relief, tract, Grounding check, brief) and the A–F demo picker.
-- `fixtures/brief-A..F.json`: mock Briefs for scenarios A–F. Regenerate with `npm run fixtures`. Replace with `agent/fixtures/` from `lane/agent` when published.
-- Tests: `cd frontend && npm test` (Node ≥ 20, no dependencies).
-- Check #7: `grep -rn "audit_" frontend/` must print nothing.
+Static site, no build step.
 
-The UI itself (Dhwani's artifact) is not here yet.
+```bash
+python3 -m http.server 5173 --bind 127.0.0.1 -d frontend
+```
+
+- Offline demo: http://127.0.0.1:5173/?agent=fixtures
+- Live agent: start `adk api_server --port 8000 --allow_origins=http://127.0.0.1:5173` from the folder above the agent package, then open http://127.0.0.1:5173/ (default agent URL `http://127.0.0.1:8000`). Override with `?agent=<url>&app=<name>&user=<id>` or `config.js`.
+
+Files
+- `adapter/brief-adapter.js`: maps the single `brief` session-state key onto the pages. All page data goes through it.
+- `agent-client.js`: config, fixtures mode, ADK `api_server` calls (`/list-apps`, sessions, `/run_sse`).
+- `app.js`, `index.html`, `styles.css`: the pages (caseload / demo picker, 6 case steps, Equity Audit, Agent connection).
+- `fixtures/`: `<A-F>.json` from `agent/fixtures/` win when copied in; `brief-<A-F>.json` are our mocks (`npm run fixtures`).
+- `equity-summary.js`: static copy of `scratch_data.equity_summary`. `data/tracts.geojson`: data lane's map layer.
+
+Checks
+- `cd frontend && npm test` (Node ≥ 20, no dependencies)
+- `grep -rn "audit_" frontend/` must print nothing.
+
+Nothing is persisted in the browser. Uploads are read into memory, sent once, and dropped; file names are never sent.
