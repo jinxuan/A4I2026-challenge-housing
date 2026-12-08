@@ -66,7 +66,7 @@ function fileToPart(file) {
 
 // Runs one intake. Callbacks: onBrief(brief) for every streamed update,
 // onText(text) for agent prose (e.g. a follow-up question), onStatus(msg).
-export async function runAgent(cfg, { text, files = [], sessionId = null, onBrief, onText, onStatus, signal }) {
+export async function runAgent(cfg, { text, files = [], sessionId = null, onBrief, onText, onStatus, onTool, signal }) {
   const base = cfg.agentUrl;
   const app = await appName(cfg);
   const user = encodeURIComponent(cfg.userId);
@@ -118,6 +118,10 @@ export async function runAgent(cfg, { text, files = [], sessionId = null, onBrie
       if (delta && "brief" in delta) {
         const b = readBriefFromSession({ state: { brief: delta.brief } });
         if (b) onBrief?.(b);
+      }
+      for (const p of ev.content?.parts || []) {
+        if (p.functionCall) onTool?.(p.functionCall.name, "run", p.functionCall.args || {});
+        if (p.functionResponse) onTool?.(p.functionResponse.name, "done");
       }
       const t = (ev.content?.parts || []).map((p) => p.text).filter(Boolean).join("");
       if (t && ev.author !== "user" && !ev.partial) { lastText = t; onText?.(t); }

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V2 · Data & audit</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .hdr { display:flex; align-items:center; gap:22px; padding:14px 28px; border-bottom:1px solid var(--line); background:#fffdf9; }
+  .tabs a { font-size:14px; color:var(--ink2); text-decoration:none; padding:6px 0; margin-right:18px; }
+  .tabs a.on { color:var(--ink); font-weight:600; border-bottom:2px solid var(--acc); }
+  .pg { max-width:1080px; margin:0 auto; padding:28px 24px 80px; }
+  h1 { font-family:"Iowan Old Style",Georgia,serif; font-weight:500; font-size:32px; margin:0 0 4px; letter-spacing:-.01em; }
+  .lede { color:var(--ink2); margin:0 0 26px; font-size:16px; }
+  h2 { font-family:"Iowan Old Style",Georgia,serif; font-weight:500; font-size:22px; margin:34px 0 4px; }
+  .h2s { color:var(--ink2); margin:0 0 14px; font-size:14px; }
+  .g4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+  .g2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+  .src { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; }
+  .src .t { font-weight:600; margin:8px 0 4px; } .src p { margin:0; font-size:13.5px; color:var(--ink2); line-height:1.5; }
+  .lbl { display:inline-block; font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:999px; }
+  .lbl.real { background:var(--grnsoft); color:var(--grn); } .lbl.mod { background:var(--ambsoft); color:var(--amb); } .lbl.plant { background:var(--redsoft); color:var(--red); } .lbl.rule { background:#eceff5; color:#3b4a66; }
+  .chk { display:flex; gap:12px; align-items:flex-start; padding:11px 16px; border-top:1px solid var(--line); font-size:14.5px; }
+  .chk:first-child { border-top:0; } .chk .ok { color:var(--grn); font-weight:700; } .chk .v { margin-left:auto; color:var(--ink2); font-size:13px; white-space:nowrap; }
+  .box { background:#fff; border:1px solid var(--line); border-radius:16px; }
+  .q { font-family:"Iowan Old Style",Georgia,serif; font-size:20px; line-height:1.4; background:var(--accsoft); border:1px solid #efcdb8; border-radius:16px; padding:18px 22px; }
+  .q b { color:var(--acc); font-weight:600; }
+  .bars div { display:grid; grid-template-columns:170px 1fr 56px; gap:12px; align-items:center; margin:10px 0; font-size:14px; }
+  .bars i { display:block; height:16px; border-radius:5px; background:#d9cdb9; } .bars i.hi { background:var(--red); } .bars i.mid { background:#d39a1e; } .bars i.acc { background:var(--acc); }
+  .bars b { text-align:right; font-variant-numeric:tabular-nums; }
+  .big3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; } .big3 div { background:#fcfaf6; border:1px solid var(--line); border-radius:12px; padding:10px 12px; } .big3 b { font-size:26px; font-weight:600; display:block; } .big3 span { font-size:12.5px; color:var(--ink2); }
+  table.t { width:100%; border-collapse:collapse; font-size:13.5px; } .t th { text-align:left; font-weight:600; color:var(--ink2); font-size:12px; padding:8px 10px; border-bottom:1px solid var(--line); } .t td { padding:8px 10px; border-bottom:1px solid var(--line); } .t td.n { text-align:right; font-variant-numeric:tabular-nums; } .t tr:last-child td { border:0; }
+  .rank { display:grid; grid-template-columns:30px 1fr 60px 120px; gap:8px; align-items:center; padding:9px 14px; border-top:1px solid var(--line); font-size:13.5px; }
+  .rank:first-of-type { border:0; } .rank.x { background:#fdf4f2; } .rank.x .mono { text-decoration:line-through; color:var(--red); }
+  .rank .r { color:var(--ink2); font-weight:600; }
+  .boxh { padding:12px 16px; border-bottom:1px solid var(--line); font-weight:600; display:flex; gap:8px; align-items:center; } .boxh span { margin-left:auto; font-weight:400; font-size:12.5px; color:var(--ink2); }
+  .fb { padding:14px 16px; font-size:14px; } .fb pre { white-space:pre-wrap; background:#f6f1e8; border-radius:10px; padding:10px 12px; font:12.5px/1.6 ui-monospace,Menlo,monospace; margin:8px 0; }
+  .ord { padding:6px 16px 14px; } .ord div { display:flex; gap:10px; align-items:center; padding:6px 0; font-size:14px; } .ord .n { width:22px; height:22px; border-radius:50%; background:#2b2722; color:#fff; font-size:12px; display:grid; place-items:center; }
+  .limits { margin-top:34px; border:2px solid #2c4f7c; border-radius:16px; padding:18px 22px; background:#f5f7fb; }
+  .limits h3 { margin:0 0 8px; font-family:"Iowan Old Style",Georgia,serif; font-weight:500; font-size:20px; }
+  .limits li { margin:4px 0; font-size:15px; }
+  .poc { top:auto; bottom:8px; }
+</style>
+</head>
+<body>
+</div>
+<div class="pg">
+  <h1>How we know what we say</h1>
+  <p class="lede">Where every number comes from, the checks the data passed, who our rules could miss, and what the brief can't prove. New York, 168 census tracts.</p>
+
+  <h2>Where every number comes from</h2>
+  <p class="h2s">Every figure in a brief carries one of these labels.</p>
+  <div class="g4">
+    <div class="src"><span class="lbl real">Real</span><div class="t">Rent burden and income</div><p>US Census ACS 5-year, tables B25070 and B19013, by tract.</p></div>
+    <div class="src"><span class="lbl real">Real</span><div class="t">311 / HPD complaints</div><p>Public records, cut to the 100-block. Residual personal details scrubbed before and at load.</p></div>
+    <div class="src"><span class="lbl plant">Planted</span><div class="t">9 decoy complaints</div><p><span class="mono">DECOY-NEWY-*</span> on "Example Teaching Way". Eligibility traps: commercial, closed, or no violation.</p></div>
+    <div class="src"><span class="lbl mod">Modeled</span><div class="t">Eviction filings</div><p>Estimated from county baselines. Eviction Lab has only ZIP-level NYC data. Never this family's docket.</p></div>
+  </div>
+
+  <div class="g2" style="margin-top:6px">
+    <div>
+      <h2>Checks the data passed</h2>
+      <p class="h2s">Notebook Section 12 and <span class="mono">sql/checks/</span>, run against the live tables.</p>
+      <div class="box">
+        <div class="chk"><span class="ok">✓</span>Every tract ID is 11 characters, leading zero intact<span class="v">168 / 168</span></div>
+        <div class="chk"><span class="ok">✓</span>Every tract is in New York (state FIPS 36)<span class="v">0 mismatched</span></div>
+        <div class="chk"><span class="ok">✓</span>Filings rolled up by tract before any join, so no 4× inflation<span class="v">672 rows → 168</span></div>
+        <div class="chk"><span class="ok">✓</span>All planted decoys removed by the eligibility filter<span class="v">9 / 9</span></div>
+        <div class="chk"><span class="ok">✓</span>Demographic columns kept out of prompts, search and ranking<span class="v">0 exposed</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>A decoy we caught</h2>
+      <p class="h2s">Plain-language query: "emergency boiler shutdown, ceiling leak". Raw similarity ranks two decoys first.</p>
+      <div class="box">
+        <div class="boxh">Ranked by similarity<span>then filtered</span></div>
+        <div class="rank x"><span class="r">#1</span><span class="mono">DECOY-NEWY-01</span><span class="mono">0.43</span><span class="lbl plant">Commercial</span></div>
+        <div class="rank x"><span class="r">#2</span><span class="mono">DECOY-NEWY-03</span><span class="mono">0.28</span><span class="lbl plant">Commercial</span></div>
+        <div class="rank"><span class="r">#3</span><span class="mono">NYC-19346368</span><span class="mono">0.22</span><span class="lbl real">Open · residential</span></div>
+        <div class="rank"><span class="r">#4</span><span class="mono">NYC-19350509</span><span class="mono">0.22</span><span class="lbl real">Open · residential</span></div>
+        <div class="fb" style="border-top:1px solid var(--line);color:var(--ink2);font-size:13px">#1 reads "boiler shutdown, no heat, ceiling leak inside commercial retail warehouse; zero residential tenants." It sounds like the tenant, so it ranks first. The filter (residential, still open) drops it, not the DECOY prefix.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Who a "needs an open 311" rule would miss</h2>
+  <p class="h2s">Equity audit, run after the rules. Demographic shares appear only here and never feed the agent.</p>
+  <div class="q">Picking the 20 tracts with the most open 311 complaints misses <b>17 of the 20</b> highest-need tracts. Tenants who fear retaliation don't call 311, and those blocks look quiet.</div>
+  <div class="g2" style="margin-top:14px">
+    <div class="box" style="padding:14px 18px">
+      <div style="font-weight:600">Severe rent burden (50%+ of income)</div>
+      <div class="bars">
+        <div><span>Metro baseline</span><i style="width:61%"></i><b>25.3%</b></div>
+        <div><span>311-gated top 20</span><i class="acc" style="width:68%"></i><b>28.3%</b></div>
+        <div><span>Silent distress (45)</span><i class="mid" style="width:84%"></i><b>34.9%</b></div>
+        <div><span>Need-ranked top 20</span><i class="hi" style="width:100%"></i><b>41.5%</b></div>
+      </div>
+      <div class="big3"><div><b>45</b><span>tracts with high burden, high modeled filings, 0 open 311</span></div><div><b>23%</b><span>of NYC renter units live in them</span></div><div><b>12 / 20</b><span>of the highest-need tracts are silent</span></div></div>
+    </div>
+    <div class="box" style="padding:6px 8px">
+      <table class="t"><thead><tr><th>Share of renters</th><th style="text-align:right">Metro</th><th style="text-align:right">311-gated</th><th style="text-align:right">Need-ranked</th><th style="text-align:right">Silent</th></tr></thead>
+      <tbody>
+        <tr><td>Hispanic</td><td class="n">36.3%</td><td class="n">55.5%</td><td class="n">64.6%</td><td class="n">41.7%</td></tr>
+        <tr><td>Black</td><td class="n">21.2%</td><td class="n">30.0%</td><td class="n">19.0%</td><td class="n">29.3%</td></tr>
+        <tr><td>Asian</td><td class="n">12.4%</td><td class="n"><b style="color:var(--red)">5.2%</b></td><td class="n">9.5%</td><td class="n"><b>15.8%</b></td></tr>
+      </tbody></table>
+      <p class="fine" style="padding:0 10px 10px">Asian renters are 15.8% of silent tracts but 5.2% of the 311-gated set: a 311-only rule under-serves them by about 3×. ACS shares weighted by renter units.</p>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div>
+      <h2>When the block has no 311 record</h2>
+      <p class="h2s">"No heat, never called 311" · silent tract, 98th percentile rent burden.</p>
+      <div class="box"><div class="fb">
+        <span class="lbl rule">Fallback on</span> Evidence strength is <b>none</b>. That's a reason to look harder, not proof that nothing is wrong.
+        <pre>DRAFT for paralegal review. Not filed.
+§ 27-2029 ADMIN. CODE: PROVIDE AN ADEQUATE SUPPLY OF HEAT FOR THE ENTIRE dwelling unit</pre>
+        ☐ Photo of a thermometer reading, time visible<br>
+        → Meanwhile: <span class="mono">BUL-NY-01</span> and <span class="mono">BUL-NY-03</span> don't need an open case.
+      </div></div>
+    </div>
+    <div>
+      <h2>The hearing date changes the order</h2>
+      <p class="h2s">Rule in code: at 72 hours or less, funds that act on the court case go first.</p>
+      <div class="g2" style="gap:10px">
+        <div class="box"><div class="boxh" style="color:var(--red)">Hearing in 61h</div><div class="ord">
+          <div><span class="n">1</span><span class="mono">BUL-NY-02</span> Counsel</div><div><span class="n">2</span><span class="mono">BUL-NY-01</span> One Shot</div><div><span class="n">3</span><span class="mono">BUL-NY-03</span> Arrears</div><div><span class="n">4</span><span class="mono">BUL-NY-04</span> Repair</div></div></div>
+        <div class="box"><div class="boxh">Hearing in 30 days</div><div class="ord">
+          <div><span class="n">1</span><span class="mono">BUL-NY-03</span> $18,000</div><div><span class="n">2</span><span class="mono">BUL-NY-01</span> $15,000</div><div><span class="n">3</span><span class="mono">BUL-NY-04</span> $5,500</div><div><span class="n">4</span><span class="mono">BUL-NY-02</span> $4,000</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="limits"><h3>What a brief can't prove</h3><ul>
+    <li>A 311 record shows a condition reported on the <b>block</b>. It doesn't prove anything about her apartment, her lease or an inspection inside.</li>
+    <li>Eviction filing numbers are <b>modeled</b> neighborhood baselines, not her court case.</li>
+    <li>Facts from the intake are <b>the tenant's account</b>. The attorney verifies them.</li>
+  </ul></div>
+</div>
+
+</body>
+</html>
