@@ -1,0 +1,215 @@
+{
+  "intake": {
+    "summary": "Per the tenant's account: no heat; the tenant has never called 311.",
+    "block_address": "",
+    "census_tract_geoid": "36081086500",
+    "borough": "Queens",
+    "hearing_at": "2026-12-29T09:30:00-05:00",
+    "hearing_in_hours": 500,
+    "notice": {
+      "type": "nonpayment petition",
+      "served_on": "2026-12-01",
+      "days_given": 14,
+      "rent_owed_usd": 2400
+    },
+    "hazards": [
+      "no heat"
+    ],
+    "household": {
+      "children": 2,
+      "income_band": "le_200_fpl",
+      "residential": true
+    },
+    "urgency": {
+      "score": 0.6,
+      "reasons": [
+        "no heat in December",
+        "children in the home"
+      ]
+    }
+  },
+  "screening": [
+    {
+      "rule": "residential tenancy",
+      "result": "pass",
+      "effect": "funds may apply"
+    },
+    {
+      "rule": "inside NYC 5 boroughs",
+      "result": "pass",
+      "effect": "funds may apply"
+    },
+    {
+      "rule": "Bronx or Brooklyn",
+      "result": "fail",
+      "effect": "BUL-NY-04 ineligible"
+    },
+    {
+      "rule": "income ≤200% FPL",
+      "result": "pass",
+      "effect": "BUL-NY-01..03 may apply"
+    },
+    {
+      "rule": "open habitability case on block",
+      "result": "fail",
+      "effect": "BUL-NY-02, BUL-NY-04 ineligible; fallback on"
+    },
+    {
+      "rule": "14-day rent demand or index number",
+      "result": "unknown",
+      "effect": "BUL-NY-03 pending_documents"
+    }
+  ],
+  "evidence": [],
+  "excluded": [
+    {
+      "request_id": "DECOY-NEWY-07",
+      "exclusion_reason": "Excluded: Closed - No Violation on 2026-08-22, no active hazard to corroborate",
+      "similarity": 0.44
+    }
+  ],
+  "evidence_strength": {
+    "level": "none",
+    "rule": "nothing eligible, or best distance > 0.90",
+    "inputs": {
+      "eligible_same_block": 0,
+      "eligible_same_tract": 0,
+      "best_distance": null
+    }
+  },
+  "statutes": [
+    {
+      "statute_section_id": "STAT-NY-02",
+      "code_citation": "NY RPAPL § 711(2) & RPL § 235-b",
+      "ordinance_title": "New York 14-Day Written Rent Demand & Warranty of Habitability",
+      "protection": "A 14-day written rent demand is required before a residential nonpayment filing; tenants are entitled to rent abatement for conditions dangerous to life, health or safety.",
+      "applies_because": "Tenant reports no heat; the text covers conditions dangerous to health."
+    }
+  ],
+  "funds": [
+    {
+      "bulletin_id": "BUL-NY-01",
+      "program_name": "NYC Human Resources Administration Emergency Assistance (One Shot Deal)",
+      "administering_agency": "NYC Department of Social Services",
+      "max_usd": 15000,
+      "intake_url": "https://access.nyc.gov",
+      "status": "eligible",
+      "why": "Income ≤200% FPL; inside the 5 boroughs.",
+      "rank": 1
+    },
+    {
+      "bulletin_id": "BUL-NY-03",
+      "program_name": "CityFHEPS Prevention & Housing Court Arrears Pathway",
+      "administering_agency": "NYC DSS Homebase Network",
+      "max_usd": 18000,
+      "intake_url": "https://nyc.gov/site/hra",
+      "status": "pending_documents",
+      "why": "Needs a 14-day rent demand or a Housing Court index number.",
+      "rank": 2
+    },
+    {
+      "bulletin_id": "BUL-NY-02",
+      "program_name": "NYC Local Law 136 Right to Counsel & HPD Class C Spiegel Defense",
+      "administering_agency": "The Legal Aid Society of New York",
+      "max_usd": 4000,
+      "intake_url": "https://legalaidnyc.org",
+      "status": "ineligible",
+      "why": "requires_open_habitability_case: no eligible 311 record.",
+      "rank": 3
+    },
+    {
+      "bulletin_id": "BUL-NY-04",
+      "program_name": "Emergency Repair Program Tenant Stabilization & Escrow Clinic",
+      "administering_agency": "BronxWorks & RiseBoro Legal Clinic",
+      "max_usd": 5500,
+      "intake_url": "https://bronxworks.org",
+      "status": "ineligible",
+      "why": "service_region is Bronx & Brooklyn; tenant is in Queens.",
+      "rank": 4
+    }
+  ],
+  "next_steps": {
+    "days_0_3": [],
+    "days_4_14": [
+      "File the drafted 311 heat complaint after paralegal review.",
+      "Photograph radiators and thermostat readings."
+    ],
+    "days_15_plus": [
+      "Follow up on HPD inspection."
+    ]
+  },
+  "attorney_options": [
+    "Funds: BUL-NY-01; BUL-NY-03 once documents arrive.",
+    "Settlement: no corroborating record yet; weigh after inspection."
+  ],
+  "tract": {
+    "severe_rent_burden_rate": 0.4698,
+    "rent_burden_pctile_in_metro": 0.98,
+    "annual_filings_modeled": 246,
+    "open_residential_311_count": 0,
+    "silent_distress_flag": true,
+    "provenance_note": "ACS 5-Year (real) | eviction filings MODELED from county baselines | 311 real, 100-block"
+  },
+  "equity_note": "This tract is one of 45 silent-distress tracts. Gating on an open 311 would miss it.",
+  "fallback": {
+    "needed": true,
+    "draft_311_complaint": "DRAFT for paralegal review — HEAT/HOT WATER: ENTIRE APARTMENT, NO HEAT. Tenant reports no heat in unit. Request HPD inspection.",
+    "photo_checklist": [
+      "Thermostat reading with date",
+      "Cold radiators",
+      "Any space heaters in use"
+    ]
+  },
+  "evidence_boundary": "311 records are block-level, not unit-level: they show conditions reported on the block, not in the tenant's unit. Eviction filing counts are modeled baselines, not this tenant's docket. Intake facts are the tenant's account and papers; the attorney must verify them.",
+  "memo_markdown": "**DRAFT for paralegal review**\n\nNo open residential 311 complaint matches this block. Tract 36081086500 is flagged silent distress. Law: STAT-NY-02. Funds: BUL-NY-01 eligible; BUL-NY-03 pending documents. Excluded DECOY-NEWY-07 (closed, no violation).",
+  "trace": [
+    {
+      "step": "extract_intake",
+      "status": "done",
+      "why": "facts extracted, raw input dropped",
+      "ms": 1800
+    },
+    {
+      "step": "screening",
+      "status": "done",
+      "why": "rules from bulletin rows",
+      "ms": 4
+    },
+    {
+      "step": "rewrite_for_search",
+      "status": "done",
+      "why": "tenant words → inspector register",
+      "ms": 900
+    },
+    {
+      "step": "search_block_evidence",
+      "status": "done",
+      "why": "top 20 by cosine distance, eligible filter",
+      "ms": 2100
+    },
+    {
+      "step": "get_tract_context",
+      "status": "done",
+      "why": "tract_context view",
+      "ms": 700
+    },
+    {
+      "step": "assemble_brief",
+      "status": "done",
+      "why": "funds, strength, ranking in Python",
+      "ms": 12
+    },
+    {
+      "step": "grounding_check",
+      "status": "done",
+      "why": "every ID in memo found in brief",
+      "ms": 3
+    },
+    {
+      "step": "memo",
+      "status": "done",
+      "why": "Gemini memo from brief IDs only",
+      "ms": 4200
+    }
+  ]
+}

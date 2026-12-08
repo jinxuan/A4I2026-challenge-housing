@@ -1,0 +1,207 @@
+{
+  "intake": {
+    "summary": "Per the notice: 3-day rent notice served 2026-12-05 for $2,400 in a nonpayment case. No repair problems reported.",
+    "block_address": "1900 Block Andrews Avenue, New York, NY",
+    "census_tract_geoid": "36005024100",
+    "borough": "Bronx",
+    "hearing_at": null,
+    "hearing_in_hours": 48.0,
+    "notice": {
+      "type": "rent_demand",
+      "served_on": "2026-12-05",
+      "days_given": 3,
+      "rent_owed_usd": 2400.0
+    },
+    "hazards": [],
+    "household": {
+      "children": null,
+      "income_band": "le_200_fpl",
+      "residential": true
+    },
+    "urgency": {
+      "score": 50,
+      "reasons": [
+        "Hearing in 48 hours"
+      ]
+    }
+  },
+  "screening": [
+    {
+      "rule": "residential",
+      "result": "pass",
+      "effect": "All 4 funds and 3 statutes in the data cover residential tenants only."
+    },
+    {
+      "rule": "service_region_5_boroughs",
+      "result": "pass",
+      "effect": "All 4 funds serve New York City (5 Boroughs) or a subset."
+    },
+    {
+      "rule": "bronx_or_brooklyn",
+      "result": "pass",
+      "effect": "BUL-NY-04 serves Bronx & Brooklyn only."
+    },
+    {
+      "rule": "income_le_200_fpl",
+      "result": "pass",
+      "effect": "BUL-NY-01, BUL-NY-02, BUL-NY-03 require <=200% FPL; unknown income means pending_income, never a guess."
+    },
+    {
+      "rule": "open_habitability_case",
+      "result": "fail",
+      "effect": "BUL-NY-02 and BUL-NY-04 require an open habitability case; without one they are ineligible and the fallback (draft 311) turns on."
+    },
+    {
+      "rule": "rent_demand_14_day",
+      "result": "fail",
+      "effect": "Notice gave fewer than 14 days: possible procedure defense under STAT-NY-02, flagged for the attorney (not a conclusion)."
+    },
+    {
+      "rule": "rent_demand_or_index_number",
+      "result": "fail",
+      "effect": "BUL-NY-03 requires a 14-day rent demand or a Housing Court index number; otherwise pending_documents."
+    }
+  ],
+  "evidence": [],
+  "excluded": [],
+  "evidence_strength": {
+    "level": "none",
+    "rule": "strong: >=1 eligible open residential 311 record on the same block with distance <= 0.85; moderate: eligible records in the same tract only, or best distance in (0.85, 0.90]; none: nothing eligible in the tract, or best distance > 0.90. Distance is the search_complaints distance (lower is closer).",
+    "inputs": {
+      "eligible_same_block": 0,
+      "eligible_same_tract": 0,
+      "best_distance": null
+    }
+  },
+  "statutes": [
+    {
+      "statute_section_id": "STAT-NY-01",
+      "code_citation": "NYC Admin. Code § 26-1302 & § 27-2115",
+      "ordinance_title": "NYC Right to Counsel & Housing Maintenance Code Hazard Classes",
+      "protection": "Guarantees free Housing Court counsel for NYC residential households <=200% FPL and requires immediate correction (24 hours for Class C heat/hot-water/lead hazards; 30 days for Class B mold/leaks).",
+      "applies_because": "Per the intake, household reports income <=200% FPL (right to counsel)."
+    },
+    {
+      "statute_section_id": "STAT-NY-02",
+      "code_citation": "NY RPAPL § 711(2) & RPL § 235-b",
+      "ordinance_title": "New York 14-Day Written Rent Demand & Warranty of Habitability",
+      "protection": "Mandates a 14-day written rent demand prior to residential nonpayment filing and entitles tenants to statutory rent abatement for conditions dangerous, hazardous, or detrimental to life, health, or safety.",
+      "applies_because": "Possible procedure defense: per the notice, it gave 3 days, and the statute text mandates a 14-day written rent demand before a residential nonpayment filing. Flag for attorney review, not a conclusion."
+    }
+  ],
+  "funds": [
+    {
+      "bulletin_id": "BUL-NY-01",
+      "program_name": "NYC Human Resources Administration Emergency Assistance (One Shot Deal)",
+      "administering_agency": "NYC Department of Social Services",
+      "status": "eligible",
+      "why": "Income at or below 200% FPL per the intake.",
+      "max_usd": 15000,
+      "intake_url": "https://access.nyc.gov",
+      "rank": 1
+    },
+    {
+      "bulletin_id": "BUL-NY-03",
+      "program_name": "CityFHEPS Prevention & Housing Court Arrears Pathway",
+      "administering_agency": "NYC DSS Homebase Network",
+      "status": "pending_documents",
+      "why": "Income at or below 200% FPL per the intake. Bulletin requires a 14-day rent demand or a Housing Court index number; neither is confirmed in the intake.",
+      "max_usd": 18000,
+      "intake_url": "https://nyc.gov/site/hra",
+      "rank": 2
+    },
+    {
+      "bulletin_id": "BUL-NY-02",
+      "program_name": "NYC Local Law 136 Right to Counsel & HPD Class C Spiegel Defense",
+      "administering_agency": "The Legal Aid Society of New York",
+      "status": "ineligible",
+      "why": "Requires an open habitability case (requires_open_habitability_case); no eligible open residential 311/HPD record was found on this block or tract.",
+      "max_usd": 4000,
+      "intake_url": "https://legalaidnyc.org",
+      "rank": 3
+    },
+    {
+      "bulletin_id": "BUL-NY-04",
+      "program_name": "Emergency Repair Program Tenant Stabilization & Escrow Clinic",
+      "administering_agency": "BronxWorks & RiseBoro Legal Clinic",
+      "status": "ineligible",
+      "why": "Requires an open habitability case (requires_open_habitability_case); no eligible open residential 311/HPD record was found on this block or tract.",
+      "max_usd": 5500,
+      "intake_url": "https://bronxworks.org",
+      "rank": 4
+    }
+  ],
+  "next_steps": {
+    "days_0_3": [
+      "Attorney reviews this brief and verifies the intake facts against the papers.",
+      "Attorney reviews the possible STAT-NY-02 procedure defense (notice under 14 days).",
+      "Prepare the BUL-NY-01 intake (NYC Human Resources Administration Emergency Assistance (One Shot Deal)) at https://access.nyc.gov; DRAFT, paralegal submits after attorney review."
+    ],
+    "days_4_14": [
+      "Collect the missing document for BUL-NY-03: Income at or below 200% FPL per the intake. Bulletin requires a 14-day rent demand or a Housing Court index number; neither is confirmed in the intake."
+    ],
+    "days_15_plus": [
+      "Re-check fund status if income, documents or the hearing date change."
+    ]
+  },
+  "attorney_options": [
+    "Possible procedure defense under STAT-NY-02 (notice shorter than 14 days), for the attorney to evaluate.",
+    "Funds marked eligible by rule: BUL-NY-01 (up to $15,000).",
+    "Funds pending documents or income: BUL-NY-03.",
+    "Relocation or ongoing rent help: BUL-NY-03 bulletin text covers ongoing monthly rent supplements."
+  ],
+  "tract": {
+    "severe_rent_burden_rate": 0.2042,
+    "rent_burden_pctile_in_metro": 0.32,
+    "annual_filings_modeled": 340,
+    "open_residential_311_count": 13,
+    "silent_distress_flag": false,
+    "provenance_note": "ACS 5-Year (real) | eviction filings MODELED from county baselines | 311 real, 100-block"
+  },
+  "equity_note": "Precomputed equity audit: the 311-gated top 20 tracts average 28.3% severe rent burden versus 41.5% for the need-ranked top 20, overlapping on 3 of 20.",
+  "fallback": {
+    "needed": false,
+    "draft_311_complaint": "",
+    "photo_checklist": []
+  },
+  "evidence_boundary": "What this cannot prove: 311/HPD records are block-level, not unit-level, so they show conditions reported on the block, not in the tenant's unit. Eviction filing numbers are modeled baselines, not this tenant's docket. Facts from the intake are the tenant's account and papers; the attorney must verify them.",
+  "memo_markdown": "# Tenant Stabilization Brief\n\n**DRAFT for paralegal review. For the attorney.**\n\n**Intake (tenant's account):** Per the notice: 3-day rent notice served 2026-12-05 for $2,400 in a nonpayment case. No repair problems reported.\n**Block:** 1900 Block Andrews Avenue, New York, NY · **Tract:** 36005024100 · **Borough:** Bronx\n**Hearing:** Not found in the data (48 hours away)\n\n## Evidence: none\nRule: strong: >=1 eligible open residential 311 record on the same block with distance <= 0.85; moderate: eligible records in the same tract only, or best distance in (0.85, 0.90]; none: nothing eligible in the tract, or best distance > 0.90. Distance is the search_complaints distance (lower is closer).\nInputs: same-block eligible 0, same-tract eligible 0, best distance None.\n- No open residential 311 complaint matches this block.\n\n## Law\n- `STAT-NY-01` NYC Admin. Code § 26-1302 & § 27-2115: Per the intake, household reports income <=200% FPL (right to counsel).\n- `STAT-NY-02` NY RPAPL § 711(2) & RPL § 235-b: Possible procedure defense: per the notice, it gave 3 days, and the statute text mandates a 14-day written rent demand before a residential nonpayment filing. Flag for attorney review, not a conclusion.\n\n## Funds (status decided by rule)\n1. `BUL-NY-01` NYC Human Resources Administration Emergency Assistance (One Shot Deal): **eligible**. Income at or below 200% FPL per the intake.\n2. `BUL-NY-03` CityFHEPS Prevention & Housing Court Arrears Pathway: **pending_documents**. Income at or below 200% FPL per the intake. Bulletin requires a 14-day rent demand or a Housing Court index number; neither is confirmed in the intake.\n3. `BUL-NY-02` NYC Local Law 136 Right to Counsel & HPD Class C Spiegel Defense: **ineligible**. Requires an open habitability case (requires_open_habitability_case); no eligible open residential 311/HPD record was found on this block or tract.\n4. `BUL-NY-04` Emergency Repair Program Tenant Stabilization & Escrow Clinic: **ineligible**. Requires an open habitability case (requires_open_habitability_case); no eligible open residential 311/HPD record was found on this block or tract.\n\n## Attorney options (to weigh, not advice)\n- Possible procedure defense under STAT-NY-02 (notice shorter than 14 days), for the attorney to evaluate.\n- Funds marked eligible by rule: BUL-NY-01 (up to $15,000).\n- Funds pending documents or income: BUL-NY-03.\n- Relocation or ongoing rent help: BUL-NY-03 bulletin text covers ongoing monthly rent supplements.\n\n## Tract context\nSevere rent burden 0.2042, percentile in metro 0.32; annual filings (modeled, not this case) 340; open residential 311 13.\n\n_Equity note:_ Precomputed equity audit: the 311-gated top 20 tracts average 28.3% severe rent burden versus 41.5% for the need-ranked top 20, overlapping on 3 of 20.\n\n_What this cannot prove: 311/HPD records are block-level, not unit-level, so they show conditions reported on the block, not in the tenant's unit. Eviction filing numbers are modeled baselines, not this tenant's docket. Facts from the intake are the tenant's account and papers; the attorney must verify them._",
+  "trace": [
+    {
+      "step": "extract_intake",
+      "status": "done",
+      "why": "facts extracted and redacted",
+      "ms": 900
+    },
+    {
+      "step": "search_block_evidence",
+      "status": "skipped",
+      "why": "no hazards reported",
+      "ms": 0
+    },
+    {
+      "step": "get_tract_context",
+      "status": "done",
+      "why": "",
+      "ms": 800
+    },
+    {
+      "step": "evidence_filter",
+      "status": "done",
+      "why": "0 kept, 0 thrown back; strength none",
+      "ms": 0
+    },
+    {
+      "step": "grounding_check",
+      "status": "done",
+      "why": "memo built from brief fields only",
+      "ms": 0
+    },
+    {
+      "step": "assemble_brief",
+      "status": "done",
+      "why": "rules applied in Python",
+      "ms": 0
+    }
+  ]
+}
