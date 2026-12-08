@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monday Navigator · Complaint history map</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  .wrap { max-width:1180px; margin:0 auto; padding:24px; }
+  .grid { display:grid; grid-template-columns:1fr 340px; gap:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; }
+  #map { height:560px; border-radius:12px; }
+  .bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
+  .seg button { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:4px 12px; font:inherit; font-size:13px; cursor:pointer; }
+  .seg button.on { background:var(--accsoft); border-color:var(--acc); color:var(--acc); font-weight:600; }
+  .yr { margin-left:auto; font-size:13px; display:flex; align-items:center; gap:8px; }
+  #top > div { display:grid; grid-template-columns:22px 56px 1fr 56px; gap:8px; align-items:center; font-size:13px; padding:4px 0; cursor:pointer; }
+  #top i { display:block; height:8px; border-radius:4px; background:var(--acc); }
+  h2 { font-size:17px; margin:0 0 10px; }
+  @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header class="top"><div style="display:flex;align-items:center;gap:20px;max-width:1180px;margin:0 auto;padding:12px 24px">
+  <a class="brand" href="./" style="text-decoration:none;color:inherit">Monday <i>Navigator</i></a>
+  <nav class="tabs"><a href="./">Cases</a> · <a href="./#data">Data and audit</a> · <b>Map</b></nav>
+</div></header>
+<main class="wrap">
+  <h1 class="serif" style="font-size:28px;margin:4px 0 4px">Complaint history map</h1>
+  <p class="muted" style="margin:0 0 16px">HPD 311 service requests per ZIP code, all statuses. Neighborhood context for the paralegal, not evidence: the brief cites only open residential records by <span class="mono">request_id</span>.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="bar"><span class="seg" id="cats"></span><label class="yr">Year <input type="range" id="yr"> <b id="yrv"></b></label></div>
+      <div id="map"></div>
+      <p class="fine" id="sum"></p>
+    </div>
+    <div>
+      <div class="card" id="sel"><h2>Select a ZIP code</h2><p class="muted" style="margin:0">Click a circle or a row below.</p></div>
+      <div class="card top10" style="margin-top:16px"><h2 id="tth"></h2><div id="top"></div></div>
+    </div>
+  </div>
+  <p class="fine">Source: NYC Open Data, 311 Service Requests (<span class="mono">erm2-nwe9</span>), <span class="mono">agency = 'HPD'</span>, aggregated by ZIP. Map © OpenStreetMap contributors.</p>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const CATS = [["All housing", -1], ["Heat / hot water", 0], ["Leaks / plumbing", 1], ["Electrical", 2], ["Unsanitary", 3]];
+const $ = (s) => document.querySelector(s);
+const fmt = (n) => n.toLocaleString("en-US");
+let D, cat = -1, year = 2025, layer, picked = null;
+const map = L.map("map").setView([40.72, -73.94], 11);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap contributors" }).addTo(map);
+const val = (z, y = year) => { const r = z.counts[String(y)] || []; return cat < 0 ? r.reduce((a, b) => a + b, 0) : r[cat] || 0; };
+function pick(z) {
+  picked = z.zip;
+  const rows = D.years.map((y) => [y, val(z, y)]);
+  const mx = Math.max(1, ...rows.map((r) => r[1]));
+  $("#sel").innerHTML = `<h2>ZIP <span class="mono">${z.zip}</span></h2><p class="muted" style="margin:0 0 8px">${CATS.find((c) => c[1] === cat)[0]}, by year</p>` +
+    rows.map(([y, n]) => `<div style="display:grid;grid-template-columns:70px 1fr 56px;gap:8px;align-items:center;font-size:13px"><span>${y}${y === D.partialYear ? "*" : ""}</span><i style="display:block;height:8px;border-radius:4px;background:var(--acc);width:${(n / mx) * 100}%"></i><span style="text-align:right">${fmt(n)}</span></div>`).join("") +
+    (D.years.includes(D.partialYear) ? `<p class="fine">* ${D.partialYear} is partial (to ${D.retrievedAt.slice(0, 10)}).</p>` : "");
+}
+function draw() {
+  const zs = D.zips.filter((z) => z.zip !== "12345");
+  if (layer) layer.remove();
+  layer = L.layerGroup(zs.map((z) => {
+    const n = val(z);
+    return L.circleMarker([z.lat, z.lon], { radius: Math.max(2, Math.sqrt(n) / (cat < 0 ? 5 : 3)), color: "#b4532a", weight: 1, fillColor: "#d98a5f", fillOpacity: 0.45 })
+      .bindTooltip(`ZIP ${z.zip} · ${fmt(n)} complaints · ${year}`).on("click", () => pick(z));
+  })).addTo(map);
+  const tot = zs.reduce((a, z) => a + val(z), 0);
+  $("#sum").textContent = `${fmt(tot)} complaints · ${zs.length} ZIP codes · ${year}${year === D.partialYear ? " (partial year)" : ""}`;
+  $("#tth").textContent = `Most complaints, ${year}`;
+  const top = [...zs].sort((a, b) => val(b) - val(a)).slice(0, 10);
+  const mx = Math.max(1, val(top[0]));
+  $("#top").innerHTML = top.map((z, i) => `<div data-z="${z.zip}"><span class="muted">${i + 1}</span><span class="mono">${z.zip}</span><i style="width:${(val(z) / mx) * 100}%"></i><span style="text-align:right">${fmt(val(z))}</span></div>`).join("");
+  $("#top").querySelectorAll("[data-z]").forEach((el) => (el.onclick = () => { const z = zs.find((x) => x.zip === el.dataset.z); map.setView([z.lat, z.lon], 13); pick(z); }));
+  if (picked) pick(zs.find((x) => x.zip === picked));
+}
+fetch("../data/nyc-311-history.json").then((r) => r.json()).then((d) => {
+  D = d;
+  const yr = $("#yr");
+  yr.min = d.years[0]; yr.max = d.years[d.years.length - 1]; yr.value = year;
+  $("#yrv").textContent = year;
+  yr.oninput = () => { year = Number(yr.value); $("#yrv").textContent = year; draw(); };
+  $("#cats").innerHTML = CATS.map(([l, i]) => `<button data-c="${i}" class="${i === cat ? "on" : ""}">${l}</button>`).join(" ");
+  $("#cats").querySelectorAll("button").forEach((b) => (b.onclick = () => { cat = Number(b.dataset.c); $("#cats").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); draw(); }));
+  draw();
+}).catch(() => { $("#sum").textContent = "Complaint history not found."; });
+</script>
+</body>
+</html>
