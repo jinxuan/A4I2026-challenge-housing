@@ -18,6 +18,6 @@ Files
 
 Checks
 - `cd frontend && npm test` (Node ≥ 20, no dependencies)
-- `grep -rn "audit_" frontend/` must print nothing.
+- Acceptance check #7 (PLAN.md) must find no match of the equity-audit column prefix in `frontend/`.
 
 Nothing is persisted in the browser. Uploads are read into memory, sent once, and dropped; file names are never sent.
